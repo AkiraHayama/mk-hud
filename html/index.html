@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html data-theme="classic" data-shape="circle">
+<head>
+<meta charset="UTF-8">
+<title>mk-hud</title>
+<!-- o "?v=" forca o NUI (que cacheia agressivamente) a buscar a versao nova
+     sempre que a gente mexer no css - sobe esse numero a cada mudanca.
+     O formato dos badges NAO tem um <link> proprio: fica embutido no
+     app.js (injectShapeStyles), pra nao depender de um arquivo novo
+     sincronizar direito - veja README > "Atualizando a HUD". -->
+<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="themes.css?v=29">
+</head>
+<body>
+
+<!-- Icones inline, sem depender de internet/fontes externas -->
+<svg style="display:none">
+  <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.4 3.7 9.7 4.7 12 7c2.3-2.3 4.6-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/></symbol>
+  <symbol id="icon-food" viewBox="0 0 24 24"><path d="M15 3c2 2 3 5 1.5 8.5L20 15l-3 3-3.5-3.5C10 16 7 15 5 13c-2.5-2.5-2.5-6 0-8.5C7 2 9.5 2.5 11 4c0-1 1-1.5 2-1.5S15 3 15 3z"/></symbol>
+  <symbol id="icon-water" viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></symbol>
+  <symbol id="icon-shower" viewBox="0 0 24 24"><path d="M7 3l2 2M12 2v3M17 3l-2 2M4 12h16M6 12v3a6 6 0 0012 0v-3M9 20v1M12 20v2M15 20v1"/></symbol>
+  <symbol id="icon-stress" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="icon-run" viewBox="0 0 24 24"><path d="M13 4a2 2 0 100 4 2 2 0 000-4zM8 22l2-6 2 2 3-1 2 5M6 14l3-4 3 1 4-3M6 14l-2 3"/></symbol>
+  <symbol id="icon-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V6a3 3 0 10-6 0v5a3 3 0 003 3zM19 11a7 7 0 01-14 0M12 18v3"/></symbol>
+  <symbol id="icon-radio" viewBox="0 0 24 24"><path d="M9 2l2 4M7 6h10v14a1 1 0 01-1 1H8a1 1 0 01-1-1zM9.5 10h5M9.5 13h5M9.5 16h5"/></symbol>
+  <symbol id="icon-id" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9a2 2 0 104 0 2 2 0 00-4 0zM6 16c0-2 6-2 6 0M15 9h5M15 13h5"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l4 2"/></symbol>
+  <symbol id="icon-cash" viewBox="0 0 24 24"><path d="M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6zM5 9v.01M19 9v.01M5 15v.01M19 15v.01"/></symbol>
+  <symbol id="icon-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M4 10v10M20 10v10M8 10v10M16 10v10M2 20h20"/></symbol>
+  <symbol id="icon-fuel" viewBox="0 0 24 24"><path d="M5 21V6a2 2 0 012-2h6a2 2 0 012 2v15M5 21h10M18 9l2 2v6a1.5 1.5 0 01-3 0v-3h-2M5 11h8"/></symbol>
+  <symbol id="icon-engine" viewBox="0 0 24 24"><path d="M5 12a2 2 0 012-2h10a2 2 0 012 2v8H5zM9 10V6M15 10V6M8 6h2M14 6h2M5 15h14M19 18h2v2h-2"/></symbol>
+  <!-- icone tipo "check engine" pro status motor ligado/desligado (aba
+       Veiculo > velocimetro) - separado do icon-engine acima (esse
+       continua so' na barra de saude do motor) pra nao ficar com cara
+       de "problema no motor" ali, que nao e' o que a barra representa -->
+  <symbol id="icon-status-engine" viewBox="0 0 24 24"><path d="M8 4h8l3 4v10l-3 4H8l-3-4V8zM12 4V1M5 10H3v4h2M19 10h2v4h-2M13 8l-3 5h2.5l-2 6 5-6h-2.5z"/></symbol>
+  <symbol id="icon-nitro" viewBox="0 0 24 24"><path d="M12 2c2 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4-.2 2 .6 2.6 1 2 .6-1-.5-2-.5-4 0-2 1.5-3.5 2.5-5z"/></symbol>
+
+  <!-- icones do painel de ajustes / controle de veiculo -->
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+  <symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 3a9 8 0 100 16c1.2 0 1.5-1 1-2-.4-.8 0-1.5 1-1.5h2a4 4 0 004-4c0-5-4-8.5-8-8.5zM7 12a1 1 0 100-2 1 1 0 000 2zM9 8a1 1 0 100-2 1 1 0 000 2zM15 8a1 1 0 100-2 1 1 0 000 2zM16 12a1 1 0 100-2 1 1 0 000 2z"/></symbol>
+  <symbol id="icon-car" viewBox="0 0 24 24"><path d="M4 16V11l2-5h12l2 5v5M2 16h20M6 16a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0zM15 16a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0z"/></symbol>
+  <symbol id="icon-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 18h2M8 18h12M4 12h6M14 12h6M14 4v4M6 16v4M12 10v4"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 11v6M12 7.5v.01"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 21v-7h8v7"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 1112 0v3M5 11h14v10H5z"/></symbol>
+  <symbol id="icon-headlight" viewBox="0 0 24 24"><path d="M3 9a5 5 0 015-5h4a5 5 0 010 10H8a5 5 0 01-5-5zM10 6v6M2 12h3M18 6l2-1M18 12l3 0M18 18l2 1"/></symbol>
+  <symbol id="icon-highbeam" viewBox="0 0 24 24"><path d="M13 6c4 0 8 2.5 8 6s-4 6-8 6zM2 4h8M2 8h8M2 12h8M2 16h8M2 20h8"/></symbol>
+  <symbol id="icon-window" viewBox="0 0 24 24"><path d="M4 5h16v10H4zM4 12h16M9 5v7"/></symbol>
+  <symbol id="icon-turn" viewBox="0 0 24 24"><path d="M14 5l6 7-6 7M20 12H4"/></symbol>
+  <symbol id="icon-hazard" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 17v.01"/></symbol>
+  <symbol id="icon-cruise" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 12l4-4M12 7v.01"/></symbol>
+  <symbol id="icon-seatbelt" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM7 7L2 2M17 17l5 5"/></symbol>
+
+  <!-- icones do velocimetro por tipo de veiculo (bicicleta/barco/aeronave) -->
+  <symbol id="icon-cadence" viewBox="0 0 24 24"><path d="M12 4a8 8 0 108 8M12 4l-3 3M12 4l3 3"/></symbol>
+  <symbol id="icon-heartbeat" viewBox="0 0 24 24"><path d="M2 12h4l2-7 4 14 3-9 2 2h5"/></symbol>
+  <symbol id="icon-altitude" viewBox="0 0 24 24"><path d="M12 3v13M6 9l6-6 6 6M4 21h16"/></symbol>
+  <symbol id="icon-vspeed" viewBox="0 0 24 24"><path d="M6 18L18 6M18 6H9M18 6v9"/></symbol>
+  <symbol id="icon-trim" viewBox="0 0 24 24"><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></symbol>
+</svg>
+
+<div id="hud" class="hidden">
+
+  <!-- Vida / colete / fome / sede / sono / banho / estresse / estamina -->
+  <div class="panel" id="panel-status" data-panel="status">
+    <div class="stat-circle" data-stat="health"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-heart"/></svg></div>
+    <div class="stat-circle" data-stat="armor" id="stat-armor"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-shield"/></svg></div>
+    <div class="stat-circle" data-stat="hunger"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-food"/></svg></div>
+    <div class="stat-circle" data-stat="thirst"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-water"/></svg></div>
+    <div class="stat-circle" data-stat="sleep"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-moon"/></svg></div>
+    <div class="stat-circle" data-stat="hygiene"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-shower"/></svg></div>
+    <div class="stat-circle" data-stat="stress"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-stress"/></svg></div>
+    <div class="stat-circle" data-stat="stamina"><div class="stat-circle-inner"></div><svg class="stat-icon"><use href="#icon-run"/></svg></div>
+  </div>
+
+  <!-- Rua/localizacao acima do radar -->
+  <div class="panel" id="panel-location" data-panel="location">
+    <span id="location-title">Localizacao</span>
+    <span id="location-street">--</span>
+    <span id="location-area">--</span>
+  </div>
+
+  <!-- Bussola -->
+  <div class="panel" id="panel-compass" data-panel="compass">
+    <div class="compass-window">
+      <div class="compass-tape" id="compass-tape"></div>
+      <div class="compass-center-marker"></div>
+      <span id="compass-heading-readout">0°</span>
+    </div>
+  </div>
+
+  <!-- Logo da cidade, sozinha, sem fundo -->
+  <div class="panel panel-bare" id="panel-logo" data-panel="logo">
+    <img id="city-logo" src="images/logo.svg" alt="logo">
+  </div>
+
+  <!-- Voz / radio -->
+  <div class="panel" id="panel-topright" data-panel="topright">
+    <div class="voice-widget" id="voice-widget">
+      <div class="voice-wave-box">
+        <div class="voice-bars">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="voice-level"><div class="voice-level-fill" id="voice-level-fill"></div></div>
+      </div>
+      <div class="voice-mic-box" id="voice-mic-box">
+        <svg class="voice-mic-icon" id="voice-mic"><use href="#icon-mic"/></svg>
+      </div>
+    </div>
+    <div class="radio-row" id="radio-row">
+      <div class="radio-box" id="radio-box">
+        <svg class="radio-icon" id="radio-icon"><use href="#icon-radio"/></svg>
+      </div>
+      <span id="radio-freq">-- Hz</span>
+    </div>
+    <div class="clock-row" id="clock-row">
+      <svg class="playerinfo-icon"><use href="#icon-clock"/></svg>
+      <span id="clock-value">--:--</span>
+    </div>
+    <div class="player-id-row" id="player-id-row">
+      <svg class="playerinfo-icon"><use href="#icon-id"/></svg>
+      <span id="player-id-value">ID: --</span>
+    </div>
+    <div class="money-row" id="money-row">
+      <div class="money-item"><svg class="playerinfo-icon"><use href="#icon-cash"/></svg><span id="money-cash-value">$0</span></div>
+      <div class="money-item"><svg class="playerinfo-icon"><use href="#icon-bank"/></svg><span id="money-bank-value">$0</span></div>
+    </div>
+  </div>
+
+  <!-- Velocimetro -->
+  <div class="panel" id="panel-speedo" data-panel="speedo">
+    <!-- carro/moto usa um dos 4 estilos abaixo pra mostrar velocidade/
+         marcha (a troca e' so' visual - qual data-speedo-style bate com
+         a escolha do player); os outros tipos (barco/bicicleta/
+         aeronave/trem) continuam usando o #speedo-main simples -->
+    <div class="speedo-main" id="speedo-main">
+      <span id="speedo-value">0</span>
+      <span class="speedo-unit" id="speedo-unit">km/h</span>
+    </div>
+
+    <div class="speedo-carbike hidden" id="speedo-carbike">
+      <!-- Estilo circular: anel de progresso (conic-gradient, igual os
+           badges de status) com numero/unidade/marcha no meio -->
+      <div class="speedo-style speedo-style-circular" id="speedo-style-circular">
+        <div class="speedo-ring" id="speedo-ring">
+          <div class="speedo-ring-inner">
+            <span class="speedo-ring-value" id="speedo-ring-value">0</span>
+            <span class="speedo-ring-unit" id="speedo-ring-unit">km/h</span>
+            <span class="speedo-ring-gear" id="speedo-ring-gear">N</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estilo retangular: barra horizontal que enche acelerando -->
+      <div class="speedo-style speedo-style-bar" id="speedo-style-bar">
+        <div class="speedo-bar-readout">
+          <span id="speedo-bar-value">0</span>
+          <span class="speedo-unit">km/h</span>
+          <span class="speedo-bar-gear" id="speedo-bar-gear">N</span>
+        </div>
+        <div class="speedo-bar-track"><div class="speedo-bar-fill" id="speedo-bar-fill"></div></div>
+      </div>
+
+      <!-- Estilo digital: so' o numero, sem nenhum medidor -->
+      <div class="speedo-style speedo-style-digital" id="speedo-style-digital">
+        <div class="speedo-digital-readout">
+          <span class="speedo-digital-value" id="speedo-digital-value">0</span>
+          <span class="speedo-unit">km/h</span>
+        </div>
+        <span class="speedo-digital-gear" id="speedo-digital-gear">N</span>
+      </div>
+
+      <!-- Estilo analogico: ponteiro girando sobre um arco com marcacoes -->
+      <div class="speedo-style speedo-style-analog" id="speedo-style-analog">
+        <div class="speedo-analog-dial">
+          <div class="speedo-analog-ticks" id="speedo-analog-ticks"></div>
+          <div class="speedo-analog-needle" id="speedo-analog-needle"></div>
+          <span class="speedo-analog-gear" id="speedo-analog-gear">N</span>
+        </div>
+      </div>
+
+      <!-- 4 icones de status pedidos (so' pro carro/moto): motor ligado/
+           desligado, cinto, farol alto, porta trancada -->
+      <div class="speedo-status-icons" id="speedo-status-icons">
+        <svg class="status-icon" id="status-engine"><use href="#icon-status-engine"/></svg>
+        <svg class="status-icon" id="status-seatbelt"><use href="#icon-seatbelt"/></svg>
+        <svg class="status-icon" id="status-highbeam"><use href="#icon-highbeam"/></svg>
+        <svg class="status-icon" id="status-lock"><use href="#icon-lock"/></svg>
+      </div>
+    </div>
+
+    <!-- Combustivel/motor/nitro - fora do wrapper de carro/moto porque o
+         barco tambem usa a barra de combustivel (veja BOAT_GROUP_IDS em
+         app.js); visibilidade por tipo de veiculo continua controlada
+         la, so' pelo id de cada uma. -->
+    <div class="speedo-stat" id="speedo-fuel"><svg class="stat-icon"><use href="#icon-fuel"/></svg><div class="bar"><div class="bar-fill" data-fill="fuel"></div></div></div>
+    <div class="speedo-stat" id="speedo-engine"><svg class="stat-icon"><use href="#icon-engine"/></svg><div class="bar"><div class="bar-fill" data-fill="engine"></div></div></div>
+    <div class="speedo-stat hidden" id="speedo-nitro"><svg class="stat-icon"><use href="#icon-nitro"/></svg><div class="bar"><div class="bar-fill" data-fill="nitro"></div></div></div>
+
+    <div class="speedo-indicators" id="speedo-indicators">
+      <svg class="indicator-icon" id="ind-left"><use href="#icon-turn"/></svg>
+      <svg class="indicator-icon" id="ind-right"><use href="#icon-turn"/></svg>
+      <svg class="indicator-icon" id="ind-hazard"><use href="#icon-hazard"/></svg>
+      <svg class="indicator-icon" id="ind-cruise"><use href="#icon-cruise"/></svg>
+    </div>
+
+    <!-- Barco: trim (inclinacao do motor) -->
+    <div class="speedo-stat hidden" id="speedo-trim"><svg class="stat-icon"><use href="#icon-trim"/></svg><div class="bar"><div class="bar-fill" id="trim-fill"></div></div></div>
+
+    <!-- Bicicleta: cadencia + batimento cardiaco (sem motor/combustivel) -->
+    <div class="speedo-stat hidden" id="speedo-cadence"><svg class="stat-icon"><use href="#icon-cadence"/></svg><span class="speedo-substat-value" id="cadence-value">0</span><span class="speedo-substat-unit">rpm</span></div>
+    <div class="speedo-stat hidden" id="speedo-heartrate"><svg class="stat-icon"><use href="#icon-heartbeat"/></svg><span class="speedo-substat-value" id="heartrate-value">72</span><span class="speedo-substat-unit">bpm</span></div>
+
+    <!-- Aeronave: altitude, velocidade vertical, horizonte artificial e aviso de estol -->
+    <div class="speedo-stat hidden" id="speedo-altitude"><svg class="stat-icon"><use href="#icon-altitude"/></svg><span class="speedo-substat-value" id="altitude-value">0</span><span class="speedo-substat-unit">m</span></div>
+    <div class="speedo-stat hidden" id="speedo-vspeed"><svg class="stat-icon"><use href="#icon-vspeed"/></svg><span class="speedo-substat-value" id="vspeed-value">0</span><span class="speedo-substat-unit">m/min</span></div>
+    <div class="horizon-widget hidden" id="horizon-widget"><div class="horizon-bar" id="horizon-bar"></div></div>
+    <div class="stall-warning hidden" id="stall-warning">ESTOL</div>
+  </div>
+
+</div>
+
+<!-- Painel de controle do veiculo (comando /vehiclecontrol ou tecla F3) -->
+<div id="vehicle-control" class="hidden">
+  <div id="vc-header">
+    <svg><use href="#icon-car"/></svg>
+    <span>Controle do veiculo</span>
+    <button id="vc-close"><svg><use href="#icon-close"/></svg></button>
+  </div>
+  <div id="vc-grid">
+    <button class="vc-btn" data-action="engine"><svg><use href="#icon-cruise"/></svg><span>Motor</span></button>
+    <button class="vc-btn" data-action="lock"><svg><use href="#icon-lock"/></svg><span>Trava</span></button>
+    <button class="vc-btn" data-action="headlights"><svg><use href="#icon-headlight"/></svg><span>Farois</span></button>
+    <button class="vc-btn" data-action="window" data-index="0"><svg><use href="#icon-window"/></svg><span>Vidro D.Esq</span></button>
+    <button class="vc-btn" data-action="window" data-index="1"><svg><use href="#icon-window"/></svg><span>Vidro D.Dir</span></button>
+    <button class="vc-btn" data-action="window" data-index="2"><svg><use href="#icon-window"/></svg><span>Vidro T.Esq</span></button>
+    <button class="vc-btn" data-action="window" data-index="3"><svg><use href="#icon-window"/></svg><span>Vidro T.Dir</span></button>
+  </div>
+  <p class="vc-hint">Pisca: setas esquerda/direita - Alerta: seta baixo - Cruise: Caps Lock</p>
+</div>
+
+<!-- Menu de customizacao -->
+<div id="menu" class="hidden">
+  <div id="menu-panel">
+
+    <div id="menu-header">
+      <div id="menu-brand">
+        <svg id="menu-brand-icon"><use href="#icon-car"/></svg>
+        <div>
+          <h1>MC <span>HUD</span></h1>
+          <p>Personalize sua experiencia de HUD</p>
+        </div>
+      </div>
+      <div id="menu-header-actions">
+        <button id="btn-save" class="btn-primary"><svg><use href="#icon-save"/></svg>Salvar</button>
+        <button id="btn-close" class="btn-icon" title="Fechar (ESC)"><svg><use href="#icon-close"/></svg></button>
+      </div>
+    </div>
+
+    <div id="menu-tabs">
+      <button class="menu-tab active" data-tab="geral"><svg><use href="#icon-home"/></svg>Geral</button>
+      <button class="menu-tab" data-tab="visual"><svg><use href="#icon-palette"/></svg>Visual</button>
+      <button class="menu-tab" data-tab="veiculo"><svg><use href="#icon-car"/></svg>Veiculo</button>
+      <button class="menu-tab" data-tab="mapa"><svg><use href="#icon-map"/></svg>Mapa</button>
+      <button class="menu-tab" data-tab="editor"><svg><use href="#icon-sliders"/></svg>Editor</button>
+      <button class="menu-tab" data-tab="sobre"><svg><use href="#icon-info"/></svg>Sobre</button>
+    </div>
+
+    <div id="menu-search">
+      <svg><use href="#icon-search"/></svg>
+      <input type="text" id="menu-search-input" placeholder="Buscar ajuste...">
+    </div>
+
+    <div id="menu-content">
+
+      <section class="tab-panel active" data-tab-panel="geral">
+        <div class="setting-card" data-search="modo performance atualizacao fps">
+          <div class="setting-card-icon"><svg><use href="#icon-cruise"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Modo de performance</h3>
+            <p>Ajusta a frequencia de atualizacao da HUD.</p>
+            <select id="opt-performance-mode">
+              <option value="normal">Normal (mais preciso)</option>
+              <option value="balanced">Balanceado (recomendado)</option>
+              <option value="eco">Economico (PCs fracos)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-card" data-search="velocidade kmh mph unidade">
+          <div class="setting-card-icon"><svg><use href="#icon-car"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Unidade de velocidade</h3>
+            <p>Como o velocimetro mostra a velocidade.</p>
+            <select id="opt-speed-unit">
+              <option value="kmh">km/h</option>
+              <option value="mph">mph</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-card" data-search="ultrawide tela monitor">
+          <div class="setting-card-icon"><svg><use href="#icon-sliders"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Tela ultrawide</h3>
+            <p>Ajusta as margens da HUD pra monitores ultrawide.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-ultrawide"><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="relogio hora do jogo canto superior direito">
+          <div class="setting-card-icon"><svg><use href="#icon-clock"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Mostrar relogio</h3>
+            <p>Exibe a hora do jogo no canto superior direito.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-show-clock" checked><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="id jogador identificacao canto superior direito">
+          <div class="setting-card-icon"><svg><use href="#icon-id"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Mostrar ID do jogador</h3>
+            <p>Exibe seu ID no canto superior direito.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-show-id"><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="dinheiro banco carteira grana">
+          <div class="setting-card-icon"><svg><use href="#icon-cash"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Mostrar dinheiro</h3>
+            <p>Exibe carteira e conta do banco no canto superior direito.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-show-money"><span></span></label>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="visual">
+        <div class="setting-card wide" data-search="design tema cor classico minimalista neon">
+          <div class="setting-card-body full">
+            <h3>Design</h3>
+            <p>Cor e estilo geral da HUD.</p>
+            <div id="theme-options" class="option-row"></div>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="cor destaque accent">
+          <div class="setting-card-body full">
+            <h3>Cor de destaque</h3>
+            <p>Sobrescreve a cor de destaque do tema escolhido.</p>
+            <div class="accent-row">
+              <input type="color" id="opt-accent-color" value="#e58a2a">
+              <button id="btn-accent-reset">Usar cor do tema</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="formato badge circulo quadrado prisma diagonal">
+          <div class="setting-card-body full">
+            <h3>Formato dos badges</h3>
+            <p>Formato dos icones de vida/fome/sede/etc.</p>
+            <div id="shape-options" class="option-row"></div>
+          </div>
+        </div>
+
+        <div class="setting-card" data-search="daltonico daltonismo colorblind acessibilidade cores">
+          <div class="setting-card-icon"><svg><use href="#icon-info"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Modo daltonico</h3>
+            <p>Troca as cores dos badges/barras por uma paleta com mais contraste entre si.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-colorblind-mode"><span></span></label>
+        </div>
+
+        <div class="setting-card note" data-search="cor badge borda icone individual">
+          <svg><use href="#icon-info"/></svg>
+          <p>Cor da borda (anel de progresso) e do icone de cada badge, uma independente da outra. Deixe sem mexer pra usar a cor padrao do tema.</p>
+        </div>
+
+        <div id="badge-color-list"></div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="veiculo">
+        <div class="setting-card wide" data-search="velocimetro estilo circular retangular barra digital analogico ponteiro">
+          <div class="setting-card-body full">
+            <h3>Estilo do velocimetro</h3>
+            <p>Design do velocimetro dentro de carros e motos.</p>
+            <div id="speedo-style-options" class="option-row"></div>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="painel controle veiculo trava vidro farol motor">
+          <div class="setting-card-body full">
+            <h3>Painel de controle</h3>
+            <p>Abra o painel dentro do carro pra travar portas, subir vidros, ligar farois e motor.</p>
+            <p class="hint">Comando <b>/vehiclecontrol</b> ou tecla <b>F3</b> (precisa estar dirigindo).</p>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="pisca alerta cruise cinto seguranca atalhos teclas">
+          <div class="setting-card-body full">
+            <h3>Atalhos</h3>
+            <ul class="keybind-list">
+              <li><span>Pisca esquerda</span><b>Seta esquerda</b></li>
+              <li><span>Pisca direita</span><b>Seta direita</b></li>
+              <li><span>Pisca-alerta</span><b>Seta baixo</b></li>
+              <li><span>Cruise control</span><b>Caps Lock</b></li>
+              <li><span>Cinto de seguranca</span><b>G</b></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="mapa">
+        <div class="setting-card" data-search="radar minimapa sempre fora do carro sem relogio">
+          <div class="setting-card-icon"><svg><use href="#icon-map"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Radar sempre visivel</h3>
+            <p>Mostra o radar mesmo fora do carro e sem o relogio digital.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-always-radar"><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="bussola sempre sem item bussola">
+          <div class="setting-card-icon"><svg><use href="#icon-map"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Bussola sempre visivel</h3>
+            <p>Mostra a bussola mesmo sem o item.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-always-compass"><span></span></label>
+        </div>
+
+        <div class="setting-card note">
+          <svg><use href="#icon-info"/></svg>
+          <p>O radar (minimapa) fica sempre no lugar padrao do jogo - a HUD nao mexe na posicao/tamanho dele, pra evitar bugs de renderizacao do proprio FiveM.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="editor">
+        <div class="setting-card wide" data-search="mover elementos arrastar posicao">
+          <div class="setting-card-body full">
+            <h3>Posicao e tamanho dos elementos</h3>
+            <p>Arraste qualquer painel da HUD pra onde quiser na tela. Os badges de status (vida/colete/fome/sede/sono/higiene/estresse/estamina) e os widgets do canto superior direito (voz, radio, relogio, ID, dinheiro) podem ser movidos individualmente, cada um pro seu lugar. Segure <b>Ctrl</b> e clique pra selecionar varios de uma vez (fica com contorno azul) - depois e' so' arrastar qualquer um deles selecionado que o grupo inteiro anda junto, igual mover varios arquivos na area de trabalho.</p>
+            <p>Clique em um ou mais elementos (sem arrastar) pra selecionar - a barra que aparece embaixo da tela deixa aumentar ou diminuir o tamanho deles (de metade ate' o dobro do tamanho original), incluindo o velocimetro, os badges e a logo da cidade.</p>
+            <div class="menu-actions-row">
+              <button id="btn-edit-toggle">Mover elementos</button>
+              <button id="btn-reset-positions">Restaurar posicao e tamanho</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="exportar importar configuracao backup">
+          <div class="setting-card-body full">
+            <h3>Exportar / importar configuracao</h3>
+            <p>Copie suas configuracoes pra usar em outro PC, ou cole uma configuracao salva aqui.</p>
+            <div class="menu-actions-row">
+              <button id="btn-export">Exportar</button>
+              <button id="btn-import">Importar</button>
+            </div>
+            <textarea id="config-text" placeholder="Cole aqui a configuracao exportada..."></textarea>
+          </div>
+        </div>
+
+        <div class="setting-card wide" data-search="restaurar resetar padrao">
+          <div class="setting-card-body full">
+            <button id="btn-reset" class="btn-danger">Restaurar tudo pro padrao</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="sobre">
+        <div class="setting-card wide">
+          <div class="setting-card-body full">
+            <h3>mk-hud</h3>
+            <p>HUD customizavel feita sob medida: vida, needs, radar, bussola, velocimetro, controle de veiculo, cruise control, cinto de seguranca e mais.</p>
+            <p class="hint">Versao 1.0.0 - por MestreMakita</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="edit-toolbar" class="hidden">
+  <span>Arraste os paineis destacados. Clique em Salvar quando terminar.</span>
+  <div id="resize-control" class="hidden">
+    <label for="opt-element-scale">Tamanho (<span id="element-scale-value">100%</span>)</label>
+    <input type="range" id="opt-element-scale" min="50" max="200" step="5" value="100">
+  </div>
+</div>
+
+<script src="app.js?v=26"></script>
+</body>
+</html>

@@ -1,0 +1,1257 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: transparent;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.panel {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Tela ultrawide (aba Geral do menu): puxa os paineis das bordas um
+   pouco mais pra dentro. So' vale pros paineis SEM posicao customizada
+   arrastada (custom-pos tem prioridade, igual o radar-shift). */
+body.ultrawide #panel-status:not(.custom-pos) { left: 80px; }
+body.ultrawide #panel-status.radar-shift:not(.custom-pos) { left: 480px; }
+body.ultrawide #panel-location:not(.custom-pos) { left: 80px; }
+body.ultrawide #panel-topright:not(.custom-pos) { right: 80px; }
+body.ultrawide #panel-speedo:not(.custom-pos) { right: 80px; }
+
+/* ═══════════════ Status circles (vida/colete/fome/sede/sono/banho/estresse/estamina) ═══════════════ */
+
+/* Encostado na esquerda por padrao. Quando o radar aparece (carro ou
+   relogio digital), a classe "radar-shift" desliza ele pro lado do
+   radar - veja renderHud() em app.js. So' vale quando o painel NAO tem
+   posicao customizada (arrastada no editor); custom-pos usa "left"
+   inline, que tem prioridade sobre isso e ignora o slide. */
+#panel-status {
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 410px;
+  transition: left .35s ease;
+}
+
+#panel-status.radar-shift {
+  left: 420px;
+}
+
+.stat-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Anel de progresso: conic-gradient preenche --pct (0-100), o miolo cobre
+   o centro deixando so' a borda fina visivel (efeito donut).
+   O icone e o miolo ficam empilhados na MESMA celula de um grid
+   (grid-area: 1/1) em vez de position:absolute - o NUI do FiveM tem
+   historico de bugs de posicionamento com position:absolute+transform
+   (elemento desloca dependendo da distancia do canto da tela/resolucao),
+   entao evitamos isso de proposito. Grid centraliza sem precisar disso. */
+.stat-circle {
+  --pct: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  padding: 3px;
+  flex: 0 0 auto;
+  background: conic-gradient(var(--ring-color, #fff) calc(var(--pct) * 1%), var(--bar-bg) 0);
+  transition: background .25s ease;
+}
+
+/* Cada badge pode ser arrastado individualmente (aba Editor), separado
+   do grupo #panel-status - "custom-pos" tira ele do fluxo do flex e
+   fixa ele onde foi largado na tela, igual os outros paineis
+   arrastaveis (veja applyPositionEl em app.js). Mesma ideia pros
+   widgets do canto superior direito (voz/radio/relogio/id/dinheiro). */
+.stat-circle.custom-pos,
+.voice-widget.custom-pos,
+.radio-row.custom-pos,
+.clock-row.custom-pos,
+.player-id-row.custom-pos,
+.money-row.custom-pos {
+  position: fixed;
+}
+
+.stat-circle-inner {
+  grid-area: 1 / 1;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--circle-bg);
+}
+
+/* so' os icones dentro de um .stat-circle (nao afeta os do velocimetro,
+   que usam a mesma classe .stat-icon mas ficam dentro de .speedo-stat).
+   z-index explicito: nos formatos com clip-path (triangulo/prisma), o
+   miolo parecia entrar numa camada de composicao separada e desenhar
+   por cima do icone, mesmo ele vindo depois no DOM - forcando a
+   camada do icone pra cima resolve isso. */
+.stat-circle .stat-icon {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  color: var(--icon-color);
+}
+
+/* Icone preenchido (aba Visual > cores por badge) - so' adiciona o
+   preenchimento por cima do contorno que ja existe (stroke continua
+   ligado), pra icones com trechos abertos (ex: corrida/banho) nao
+   sumirem nem ganharem preenchimentos estranhos nos trechos sem area
+   fechada de verdade. */
+.stat-circle.icon-filled .stat-icon {
+  fill: currentColor;
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bar-bg);
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width .25s ease;
+  border-radius: 4px;
+}
+
+/* ═══════════════ Localizacao (acima do radar nativo, no canto padrao) ═══════════════ */
+
+#panel-location {
+  left: 22px;
+  bottom: 220px;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#location-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .55;
+}
+
+#location-street { font-weight: 700; font-size: 13px; }
+#location-area { font-size: 11px; opacity: .7; }
+
+/* ═══════════════ Logo da cidade (topo, centralizada, sem fundo) ═══════════════ */
+
+#panel-logo {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 46px;
+}
+
+#panel-logo.custom-pos { transform: none; }
+
+/* ═══════════════ Bussola ═══════════════ */
+
+/* Flutua direto sobre o jogo, sem caixa de fundo (igual a referencia
+   da prism-hudv2) - por isso nao usa o "background/border/padding" que
+   os outros paineis herdam de .panel por tema; #panel-compass (ID)
+   ganha de especificidade de qualquer regra dos temas e reseta tudo. */
+#panel-compass {
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 44px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .6);
+}
+
+#panel-compass.custom-pos { transform: none; }
+
+.compass-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.compass-tape {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  height: 30px; /* px fixo, nao 100%: como os ticks dentro sao
+    position:absolute (fora do fluxo), o proprio .compass-tape nao tem
+    conteudo "de verdade" pra basear um shrink-to-fit, e o 100% nao
+    resolvia certo nesse encadeamento - a bussola ficava sem nenhum
+    texto visivel (cortado pelo overflow:hidden da .compass-window) */
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* Cada marca da fita: um tracinho vertical + o rotulo embaixo (nome
+   cardeal nos multiplos de 45deg, numero de grau nos demais a cada
+   15deg) - tudo centralizado no proprio "slot" via margin-left
+   negativo (mesma tecnica do miolo/marcador central). */
+.compass-tick {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  margin-left: -20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.compass-tick-mark {
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+  opacity: .75;
+}
+
+.compass-tick-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: .85;
+  white-space: nowrap;
+}
+
+.compass-tick.cardinal .compass-tick-mark {
+  height: 11px;
+  opacity: 1;
+}
+
+.compass-tick.cardinal .compass-tick-label {
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 1;
+}
+
+.compass-center-marker {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 2px;
+  height: 30px;
+  transform: translateX(-1px);
+}
+
+/* Leitura exata do heading atual (nao desliza com a fita - fica fixa
+   no centro, tipo instrumento de aviao/veiculo militar) */
+#compass-heading-readout {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent, #e58a2a);
+}
+
+/* ═══════════════ Voz / radio ═══════════════ */
+
+/* width:fit-content (em vez de um valor fixo) - com relogio/ID/dinheiro
+   por cima da voz/radio, um valor fixo deixava o fundo do painel maior
+   que o conteudo de verdade (sobrava espaco vazio do lado esquerdo,
+   bem visivel no tema Classico por causa do fundo solido). Assim o
+   fundo sempre acompanha exatamente a fileira mais larga. */
+#panel-topright {
+  top: 20px;
+  right: 20px;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#city-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
+}
+
+/* paineis "crus": sem fundo/borda/sombra do tema, so' o conteudo mesmo */
+.panel-bare {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.voice-widget {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-wave-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--circle-bg);
+}
+
+.voice-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.voice-bars span {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--bar-bg);
+  transition: height .12s ease, background-color .12s ease;
+}
+
+/* silhueta de onda em repouso (parado, nao falando) */
+.voice-bars span:nth-child(1) { height: 4px; }
+.voice-bars span:nth-child(2) { height: 7px; }
+.voice-bars span:nth-child(3) { height: 10px; }
+.voice-bars span:nth-child(4) { height: 7px; }
+.voice-bars span:nth-child(5) { height: 4px; }
+
+.voice-level {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--bar-bg);
+}
+
+.voice-level-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width .15s ease;
+}
+
+.voice-mic-box {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: var(--circle-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-mic-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* mesma caixa colorida do microfone (.voice-mic-box) - fica laranja
+   quando o player fala no radio (classe "talking", ligada por
+   data.radioTalking em renderHud), igual o mic fica verde falando por
+   perto (veja .radio-box.talking por tema em themes.css) */
+.radio-box {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: var(--circle-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radio-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* ═══════════════ ID do jogador / dinheiro (canto superior direito) ═══════════════ */
+
+.clock-row,
+.player-id-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.money-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.money-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.playerinfo-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* ═══════════════ Velocimetro ═══════════════ */
+
+#panel-speedo {
+  bottom: 20px;
+  right: 20px;
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.speedo-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+#speedo-value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.speedo-unit {
+  font-size: 11px;
+  opacity: .7;
+}
+
+.speedo-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 14px;
+}
+
+/* ═══════════════ Velocimetro de carro/moto - 4 estilos escolhidos na aba Veiculo ═══════════════
+   So' um dos 4 fica visivel por vez, controlado pelo atributo
+   data-speedo-style na <html> (mesmo padrao de data-theme/data-shape) -
+   veja setSpeedometerStyle em app.js. */
+
+.speedo-carbike {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.speedo-style { display: none; }
+html[data-speedo-style="circular"] .speedo-style-circular,
+html[data-speedo-style="bar"] .speedo-style-bar,
+html[data-speedo-style="digital"] .speedo-style-digital,
+html[data-speedo-style="analog"] .speedo-style-analog {
+  display: flex;
+}
+
+/* Circular: mesmo anel conic-gradient dos badges de status, so' que
+   maior e com numero/unidade/marcha dentro */
+.speedo-style-circular { justify-content: center; }
+
+.speedo-ring {
+  --pct: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--accent, #e58a2a) calc(var(--pct) * 1%), var(--bar-bg) 0);
+  transition: background .15s ease;
+}
+
+.speedo-ring-inner {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--circle-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.speedo-ring-value { font-size: 24px; font-weight: 800; line-height: 1; }
+.speedo-ring-unit { font-size: 9.5px; opacity: .7; margin-top: 2px; }
+.speedo-ring-gear { font-size: 12px; font-weight: 700; opacity: .85; margin-top: 4px; }
+
+/* Retangular: barra horizontal que enche com a aceleracao */
+.speedo-style-bar { flex-direction: column; gap: 5px; }
+
+.speedo-bar-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+#speedo-bar-value { font-size: 26px; font-weight: 800; line-height: 1; }
+.speedo-bar-gear { font-size: 12px; font-weight: 700; opacity: .8; margin-left: 2px; }
+
+.speedo-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bar-bg);
+}
+
+.speedo-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 5px;
+  background: var(--accent, #e58a2a);
+  transition: width .15s ease;
+}
+
+/* Digital: so' o numero grande, minimalista */
+.speedo-style-digital { flex-direction: column; align-items: flex-end; gap: 2px; }
+
+.speedo-digital-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.speedo-digital-value { font-size: 38px; font-weight: 800; line-height: 1; }
+.speedo-digital-gear { font-size: 11px; opacity: .7; }
+
+/* Analogico: ponteiro girando sobre um arco de -120 a 120 graus (0deg =
+   reto pra cima), com marcacoes numeradas geradas em buildSpeedoAnalogTicks
+   (app.js) - posicionadas por trigonometria em vez de rotate+translate
+   encadeados, pra evitar o historico de bug de posicionamento do CEF
+   com position:absolute+transform (mesmo motivo do comentario em
+   .stat-circle mais acima). */
+.speedo-style-analog { justify-content: center; }
+
+.speedo-analog-dial {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--circle-bg);
+  border: 2px solid var(--bar-bg);
+}
+
+.speedo-analog-ticks { position: absolute; inset: 0; }
+
+.speedo-analog-tick-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 8px;
+  font-weight: 700;
+  opacity: .6;
+}
+
+.speedo-analog-needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 36px;
+  background: var(--accent, #e58a2a);
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotate(-120deg);
+  transition: transform .15s ease;
+}
+
+.speedo-analog-gear {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: .85;
+}
+
+/* 4 icones de status pedidos (so' carro/moto): motor ligado/desligado,
+   cinto, farol alto, porta trancada - iguais nos 4 estilos */
+.speedo-status-icons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.status-icon {
+  width: 15px;
+  height: 15px;
+  opacity: .25;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity .15s ease, color .15s ease;
+}
+
+#status-engine.active { opacity: 1; color: #5be48a; }
+#status-highbeam.active { opacity: 1; color: #6fb2ff; }
+
+/* cinto/trava ficam sempre "acesos": vermelho = risco (sem cinto /
+   destrancada), verde = seguro (com cinto / trancada) - igual o cinto
+   ja funcionava na barra de indicadores antiga */
+#status-seatbelt { opacity: 1; color: #ff5b5b; }
+#status-seatbelt.active { color: #5be48a; }
+#status-lock { opacity: 1; color: #ff5b5b; }
+#status-lock.active { color: #5be48a; }
+
+/* ═══════════════ Velocimetro por tipo de veiculo (bicicleta/barco/aeronave) ═══════════════
+   Fuel/engine/nitro/indicadores continuam sendo os mesmos elementos de
+   sempre (so' escondidos via JS pra tipos onde nao fazem sentido - veja
+   updateVehicleTypeGroups em app.js); os blocos abaixo sao exclusivos
+   dos tipos que tem dado proprio (cadencia/batimento, trim, altitude). */
+
+.speedo-substat-value {
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 30px;
+}
+
+.speedo-substat-unit {
+  font-size: 9px;
+  opacity: .7;
+  margin-left: -4px;
+}
+
+/* Horizonte artificial simplificado: linha branca que gira com o roll
+   e desloca verticalmente com o pitch, dentro de uma janela ceu/terra */
+.horizon-widget {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #3d6ea5 50%, #5a4128 50%);
+}
+
+.horizon-bar {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 50%;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 3px rgba(0, 0, 0, .6);
+  transform-origin: center center;
+  transition: transform .1s linear;
+}
+
+.stall-warning {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: #ff5b5b;
+  animation: stall-blink .6s steps(1) infinite;
+}
+
+@keyframes stall-blink {
+  50% { opacity: 0; }
+}
+
+/* ═══════════════ Modo de edicao (arrastar paineis) ═══════════════ */
+
+body.edit-mode .panel {
+  pointer-events: auto;
+  cursor: grab;
+  outline: 1px dashed rgba(255, 255, 255, .5);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+body.edit-mode .panel.dragging {
+  cursor: grabbing;
+  outline-color: var(--accent, #e58a2a);
+  z-index: 50;
+}
+
+/* #panel-status e #panel-topright nao arrastam mais como grupo - quem
+   fica interativo agora sao os badges/widgets individuais dentro deles
+   (abaixo). */
+body.edit-mode #panel-status,
+body.edit-mode #panel-topright {
+  pointer-events: none;
+  cursor: default;
+  outline: none;
+}
+
+body.edit-mode .stat-circle,
+body.edit-mode .voice-widget,
+body.edit-mode .radio-row,
+body.edit-mode .clock-row,
+body.edit-mode .player-id-row,
+body.edit-mode .money-row {
+  pointer-events: auto;
+  cursor: grab;
+  outline: 1px dashed rgba(255, 255, 255, .5);
+  outline-offset: 3px;
+}
+
+body.edit-mode .stat-circle.dragging,
+body.edit-mode .voice-widget.dragging,
+body.edit-mode .radio-row.dragging,
+body.edit-mode .clock-row.dragging,
+body.edit-mode .player-id-row.dragging,
+body.edit-mode .money-row.dragging {
+  cursor: grabbing;
+  outline-color: var(--accent, #e58a2a);
+  z-index: 50;
+}
+
+/* Selecao multipla (Ctrl+clique) - contorno azul solido pra qualquer
+   elemento arrastavel selecionado, distinto do tracejado padrao e da
+   cor de destaque usada durante o arrasto em si (:not(.dragging) evita
+   ambiguidade entre as duas cores enquanto arrasta um item ja'
+   selecionado). */
+body.edit-mode .draggable-target.selected:not(.dragging) {
+  outline: 2px solid #4da6ff;
+  outline-offset: 3px;
+}
+
+#edit-toolbar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 10, 10, .85);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+/* Aparece so' com pelo menos um elemento selecionado (Ctrl+clique ou
+   clique simples) - deixa aumentar o item selecionado ate' o dobro do
+   tamanho original. Usa "zoom" (nao "transform: scale") de proposito -
+   os paineis arrastaveis usam left/top em % + position:fixed, e o CEF do
+   FiveM tem historico de bugar a posicao de elementos que combinam
+   position+transform dependendo da distancia do canto/resolucao (mesmo
+   motivo do grid em vez de transform pra centralizar o icone do badge,
+   veja o comentario de .stat-circle acima). "zoom" reflui o layout em
+   vez de usar uma camada de composicao, entao nao sofre desse bug. */
+#resize-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+#resize-control label { white-space: nowrap; }
+
+#resize-control input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent, #e58a2a);
+}
+
+/* ═══════════════════════════════════════════════
+   Menu de ajustes + painel de veiculo
+   Design tokens no padrao shadcn/ui (fundo/card/muted/border/input
+   como paleta neutra escura, tokens separados por elemento) - e' a
+   base real da biblioteca de componentes usada como referencia
+   (ui.mriqbox.com.br: MriButton com variantes
+   default/destructive/outline/secondary/ghost/link, MriSwitch,
+   MriSelect, MriTabs/MriSegmentedTabs, MriCard, MriSectionHeader...).
+   Nao copiamos codigo de la' (e' um app React fechado, so' consultamos
+   a lista de componentes) - so' a linguagem visual, reimplementada
+   aqui em CSS puro. Tokens em hex/rgba direto (nao hsl() composto em
+   variavel) de proposito: o CEF do FiveM aqui e' sensivel a sintaxe
+   CSS mais nova (foi o que causou o bug do clip-path/icone antes).
+   ═══════════════════════════════════════════════ */
+
+#menu, #vehicle-control {
+  --sb-bg: #131417;
+  --sb-card: #1a1b21;
+  --sb-card-hover: #23242c;
+  --sb-fg: #f2f2f3;
+  --sb-muted-fg: #9a9aa3;
+  --sb-border: #33343d;
+  --sb-input: #26272e;
+  --sb-destructive: #e5484d;
+  --sb-radius: 10px;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Modo de edicao (Editor > Mover elementos): o menu continua "aberto"
+   por tras (o btn-save/btn-close do dialogo continuam acessiveis pra
+   fechar/salvar), mas o fundo escurecido de tela cheia deixa de
+   bloquear clique e fica transparente - senao ele fica por cima de
+   TUDO (z-index:100) e nenhum painel/badge da HUD (que fica atras)
+   consegue ser clicado/arrastado. So' o dialogo (#menu-panel) continua
+   interativo. */
+body.edit-mode #menu {
+  background: transparent;
+  pointer-events: none;
+}
+
+body.edit-mode #menu-panel {
+  pointer-events: auto;
+}
+
+#menu-panel {
+  width: 680px;
+  max-width: 94vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sb-bg);
+  border: 1px solid var(--sb-border);
+  border-radius: calc(var(--sb-radius) + 4px);
+  color: var(--sb-fg);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  overflow: hidden;
+}
+
+#menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--sb-border);
+}
+
+#menu-brand { display: flex; align-items: center; gap: 12px; }
+
+#menu-brand-icon {
+  width: 32px; height: 32px;
+  color: var(--accent, #e58a2a);
+  filter: drop-shadow(0 0 6px var(--accent, #e58a2a));
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+}
+
+#menu-brand h1 { font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+#menu-brand h1 span { color: var(--accent, #e58a2a); }
+#menu-brand p { font-size: 12px; color: var(--sb-muted-fg); margin-top: 2px; }
+
+#menu-header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Botao base = variante "outline" (borda visivel, fundo quase transparente) */
+#menu-panel button {
+  padding: 9px 14px;
+  border-radius: var(--sb-radius);
+  border: 1px solid var(--sb-border);
+  background: var(--sb-card);
+  color: var(--sb-fg);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+#menu-panel button:hover { background: var(--sb-card-hover); }
+
+#menu-panel button:focus-visible {
+  outline: 2px solid var(--accent, #e58a2a);
+  outline-offset: 1px;
+}
+
+#menu-panel button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* variante "default" (solida, cor de destaque) */
+.btn-primary {
+  background: var(--accent, #e58a2a) !important;
+  border-color: transparent !important;
+  color: #101114 !important;
+  font-weight: 700;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+.btn-icon { width: 34px; height: 34px; padding: 0; justify-content: center; }
+.btn-icon svg { width: 15px; height: 15px; }
+
+/* variante "destructive" */
+.btn-danger {
+  width: 100%;
+  justify-content: center;
+  background: rgba(229, 72, 77, .15) !important;
+  border-color: rgba(229, 72, 77, .4) !important;
+  color: #ff7a7a !important;
+}
+.btn-danger:hover { background: rgba(229, 72, 77, .25) !important; }
+
+/* Abas em "segmented control" (trilho neutro + aba ativa vira um
+   cartao elevado com sombra) em vez de sublinhado */
+#menu-tabs {
+  display: flex;
+  gap: 3px;
+  margin: 16px 20px 0;
+  padding: 4px;
+  background: var(--sb-input);
+  border-radius: var(--sb-radius);
+  overflow-x: auto;
+}
+
+.menu-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--sb-radius) - 3px);
+  color: var(--sb-muted-fg);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+
+.menu-tab svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.menu-tab:hover { color: var(--sb-fg); }
+.menu-tab.active {
+  color: var(--sb-fg);
+  background: var(--sb-card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+
+#menu-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 20px 0;
+  padding: 8px 12px;
+  background: var(--sb-input);
+  border: 1px solid transparent;
+  border-radius: var(--sb-radius);
+  transition: border-color .12s ease;
+}
+
+#menu-search:focus-within { border-color: var(--accent, #e58a2a); }
+
+#menu-search svg { width: 15px; height: 15px; opacity: .5; fill: none; stroke: currentColor; stroke-width: 1.8; flex: 0 0 auto; }
+
+#menu-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--sb-fg);
+  font-size: 12.5px;
+}
+
+#menu-content {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tab-panel { display: none; flex-direction: column; gap: 10px; }
+.tab-panel.active { display: flex; }
+
+.setting-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--sb-card);
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  transition: border-color .12s ease;
+}
+
+.setting-card.hidden-by-search { display: none !important; }
+.setting-card.wide { align-items: stretch; }
+.setting-card.note { background: transparent; border-style: dashed; align-items: flex-start; }
+.setting-card.note svg { width: 18px; height: 18px; color: var(--accent, #e58a2a); flex: 0 0 auto; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.setting-card.note p { color: var(--sb-muted-fg); font-size: 12px; margin: 0; }
+
+.setting-card-icon {
+  width: 36px; height: 36px;
+  flex: 0 0 auto;
+  border-radius: calc(var(--sb-radius) - 2px);
+  background: var(--sb-input);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent, #e58a2a);
+}
+
+.setting-card-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+.setting-card-body { flex: 1; min-width: 0; }
+.setting-card-body.full { width: 100%; }
+.setting-card-body h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+.setting-card-body p { font-size: 11.5px; color: var(--sb-muted-fg); margin-bottom: 8px; }
+.setting-card-body p.hint { opacity: .8; }
+.setting-card-body p:last-child { margin-bottom: 0; }
+.setting-card-body p b { color: var(--accent, #e58a2a); font-weight: 700; }
+
+.setting-card select {
+  width: 100%;
+  height: 36px;
+  background: var(--sb-input);
+  border: 1px solid var(--sb-border);
+  color: var(--sb-fg);
+  padding: 0 10px;
+  border-radius: calc(var(--sb-radius) - 2px);
+  font-size: 12.5px;
+}
+
+.setting-card select:focus-visible { outline: 2px solid var(--accent, #e58a2a); outline-offset: 1px; }
+
+/* Switch no padrao shadcn: trilho 36x20, bolinha 16px */
+.toggle { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle span {
+  position: absolute; inset: 0;
+  background: var(--sb-input);
+  border: 1px solid var(--sb-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.toggle span::before {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  left: 2px; top: 2px;
+  background: var(--sb-fg);
+  border-radius: 50%;
+  transition: transform .15s ease;
+}
+.toggle input:checked + span { background: var(--accent, #e58a2a); border-color: transparent; }
+.toggle input:checked + span::before { transform: translateX(16px); background: #101114; }
+.toggle input:focus-visible + span { outline: 2px solid var(--accent, #e58a2a); outline-offset: 2px; }
+
+.option-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.option-row button { flex: 1 1 calc(33% - 6px); justify-content: center; }
+.option-row button.active {
+  border-color: var(--accent, #e58a2a) !important;
+  color: var(--accent, #e58a2a) !important;
+  background: var(--sb-card-hover) !important;
+}
+
+.accent-row { display: flex; gap: 10px; align-items: center; }
+.accent-row input[type="color"] {
+  width: 46px; height: 34px;
+  border: 1px solid var(--sb-border);
+  background: none;
+  padding: 2px;
+  border-radius: calc(var(--sb-radius) - 2px);
+}
+
+/* ═══════════════ Cores por badge (aba Badges do menu) ═══════════════ */
+
+.badge-color-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.badge-color-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--sb-muted-fg);
+}
+
+.badge-color-field input[type="color"] {
+  width: 38px; height: 30px;
+  border: 1px solid var(--sb-border);
+  background: none;
+  padding: 2px;
+  border-radius: calc(var(--sb-radius) - 2px);
+}
+
+.badge-fill-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--sb-input);
+  border-radius: calc(var(--sb-radius) - 2px);
+}
+
+.badge-fill-btn {
+  padding: 6px 10px !important;
+  font-size: 11px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.badge-fill-btn.active {
+  background: var(--sb-card-hover) !important;
+  color: var(--accent, #e58a2a) !important;
+}
+
+.badge-color-reset { margin-left: auto; }
+
+.keybind-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.keybind-list li { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.keybind-list li b {
+  background: var(--sb-input);
+  border: 1px solid var(--sb-border);
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.menu-actions-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.menu-actions-row button { flex: 1; justify-content: center; }
+
+#config-text {
+  width: 100%;
+  min-height: 70px;
+  background: var(--sb-input);
+  border: 1px solid var(--sb-border);
+  border-radius: calc(var(--sb-radius) - 2px);
+  color: var(--sb-fg);
+  font-size: 11px;
+  padding: 8px;
+  resize: vertical;
+  font-family: 'Consolas', monospace;
+}
+
+#config-text:focus-visible { outline: 2px solid var(--accent, #e58a2a); outline-offset: 1px; }
+
+/* ═══════════════ Painel de controle do veiculo ═══════════════ */
+
+#vehicle-control {
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 260px;
+  background: rgba(19, 20, 23, .95);
+  border: 1px solid var(--sb-border);
+  border-radius: calc(var(--sb-radius) + 2px);
+  padding: 14px;
+  color: var(--sb-fg);
+  z-index: 90;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+}
+
+#vc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+#vc-header svg:first-child { width: 17px; height: 17px; color: var(--accent, #e58a2a); fill: none; stroke: currentColor; stroke-width: 1.8; }
+#vc-header span { flex: 1; font-weight: 700; font-size: 12.5px; }
+#vc-close { background: none; border: none; color: var(--sb-muted-fg); cursor: pointer; width: 20px; height: 20px; padding: 0; }
+#vc-close svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#vc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.vc-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: var(--sb-card);
+  border: 1px solid var(--sb-border);
+  border-radius: calc(var(--sb-radius) - 2px);
+  padding: 9px 4px;
+  color: var(--sb-muted-fg);
+  cursor: pointer;
+  font-size: 9.5px;
+  text-align: center;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+
+.vc-btn:hover { background: var(--sb-card-hover); }
+.vc-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.vc-btn.active { border-color: var(--accent, #e58a2a); color: var(--accent, #e58a2a); background: var(--sb-card-hover); }
+
+.vc-hint { font-size: 9.5px; color: var(--sb-muted-fg); margin-top: 12px; text-align: center; line-height: 1.4; }
+
+/* ═══════════════ Indicadores do velocimetro (pisca/alerta/cruise/cinto) ═══════════════ */
+
+.speedo-indicators {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.indicator-icon {
+  width: 15px; height: 15px;
+  opacity: .2;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: opacity .15s ease;
+}
+
+#ind-right { transform: scaleX(-1); }
+#ind-left.active, #ind-right.active { opacity: 1; color: #5be48a; }
+#ind-hazard.active { opacity: 1; color: #ff5b5b; }
+#ind-cruise.active { opacity: 1; color: var(--accent, #e58a2a); }

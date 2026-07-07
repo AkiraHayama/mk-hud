@@ -1,0 +1,236 @@
+/* ═══════════════════════════════════════════════
+   Variaveis base compartilhadas pelos 3 designs
+   ═══════════════════════════════════════════════ */
+
+html {
+  --c-health: #f24444;
+  --c-armor: #4a9eff;
+  --c-hunger: #f3a13d;
+  --c-thirst: #3dc7f3;
+  --c-sleep: #b18bf5;
+  --c-hygiene: #3df3c7;
+  --c-stress: #f3d43d;
+  --c-stamina: #6cf35a;
+  --c-fuel: #f3a13d;
+  --c-engine: #cccccc;
+  --c-nitro: #7fd2ff;
+}
+
+/* Cada badge de status define sua propria cor de anel (borda) + icone,
+   de forma independente uma da outra. --ring-color alimenta o
+   conic-gradient da borda (veja .stat-circle em style.css) e
+   --icon-color e' lido direto pelo .stat-icon (tambem em style.css) -
+   os dois podem ser sobrescritos por badge via inline style em app.js
+   (aba "Badges" do menu), sem precisar mexer aqui. */
+.stat-circle[data-stat="health"]  { --ring-color: var(--c-health);  --icon-color: var(--c-health); }
+.stat-circle[data-stat="armor"]   { --ring-color: var(--c-armor);   --icon-color: var(--c-armor); }
+.stat-circle[data-stat="hunger"]  { --ring-color: var(--c-hunger);  --icon-color: var(--c-hunger); }
+.stat-circle[data-stat="thirst"]  { --ring-color: var(--c-thirst);  --icon-color: var(--c-thirst); }
+.stat-circle[data-stat="sleep"]   { --ring-color: var(--c-sleep);   --icon-color: var(--c-sleep); }
+.stat-circle[data-stat="hygiene"] { --ring-color: var(--c-hygiene); --icon-color: var(--c-hygiene); }
+.stat-circle[data-stat="stress"]  { --ring-color: var(--c-stress);  --icon-color: var(--c-stress); }
+.stat-circle[data-stat="stamina"] { --ring-color: var(--c-stamina); --icon-color: var(--c-stamina); }
+
+[data-fill="fuel"] { background: var(--c-fuel); }
+[data-fill="engine"] { background: var(--c-engine); }
+[data-fill="nitro"] { background: var(--c-nitro); }
+
+/* Modo daltonico - sobrescreve as 8 cores de badge (mais fuel/nitro) por
+   uma paleta categorica validada pra CVD (deuteranopia/protanopia/
+   tritanopia): pares vizinhos ficam bem afastados em matiz+luminancia, nao
+   so' um "vermelho x verde" comum que se confunde. --c-engine fica de
+   fora de proposito (e' cinza neutro, nunca dependeu de matiz). Ativado
+   via classe em <html> (aba Visual do menu), nao muda o tema escolhido -
+   so' as cores dos badges/barras por cima dele. */
+html.colorblind-mode {
+  --c-health: #e34948;  /* vermelho */
+  --c-armor: #2a78d6;   /* azul */
+  --c-hunger: #eb6834;  /* laranja */
+  --c-thirst: #1baf7a;  /* aqua */
+  --c-sleep: #4a3aa7;   /* violeta */
+  --c-hygiene: #e87ba4; /* magenta */
+  --c-stress: #eda100;  /* amarelo */
+  --c-stamina: #008300; /* verde */
+  --c-fuel: #eb6834;    /* mesmo laranja da fome - painel diferente, nunca comparado lado a lado */
+  --c-nitro: #2a78d6;   /* mesmo azul do colete - idem */
+}
+.speedo-stat .stat-icon { color: var(--accent); }
+
+.compass-center-marker { background: var(--accent); }
+#location-street { color: var(--accent); }
+
+/* ═══════════════════════════════════════════════
+   Classic - paineis escuros translucidos, cantos arredondados
+   ═══════════════════════════════════════════════ */
+
+html[data-theme="classic"] {
+  --accent: #e58a2a;
+  --bar-bg: rgba(255, 255, 255, .12);
+  --circle-bg: #182238;
+}
+
+html[data-theme="classic"] .panel {
+  background: rgba(18, 18, 20, .72);
+  color: #e9e9e9;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="classic"] #panel-status { background: transparent; border: none; box-shadow: none; padding: 0; }
+
+html[data-theme="classic"] .voice-mic-icon,
+html[data-theme="classic"] .radio-icon,
+html[data-theme="classic"] .playerinfo-icon { color: var(--accent); }
+
+html[data-theme="classic"] .voice-mic-box.talking { background: #1d3a2a; }
+html[data-theme="classic"] .voice-mic-box.talking .voice-mic-icon { color: #5be48a; }
+html[data-theme="classic"] .voice-bars span.active { background: #5be48a; }
+
+html[data-theme="classic"] .radio-box.talking { background: #3a2a1d; }
+html[data-theme="classic"] .radio-box.talking .radio-icon { color: #ffa94d; }
+
+/* ═══════════════════════════════════════════════
+   Minimal - sem fundo, linhas finas, tipografia enxuta
+   ═══════════════════════════════════════════════ */
+
+html[data-theme="minimal"] {
+  --accent: #ffffff;
+  --bar-bg: rgba(255, 255, 255, .18);
+  --circle-bg: rgba(0, 0, 0, .5);
+}
+
+html[data-theme="minimal"] .panel {
+  background: transparent;
+  color: #fff;
+  padding: 4px 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+
+html[data-theme="minimal"] .bar { height: 4px; border-radius: 0; background: rgba(255, 255, 255, .15); }
+html[data-theme="minimal"] .bar-fill { border-radius: 0; }
+html[data-theme="minimal"] .stat-circle { padding: 2px; }
+
+html[data-theme="minimal"] .voice-mic-icon,
+html[data-theme="minimal"] .radio-icon,
+html[data-theme="minimal"] .playerinfo-icon { color: #fff; }
+
+html[data-theme="minimal"] .voice-mic-box.talking { background: rgba(127, 255, 176, .25); }
+html[data-theme="minimal"] .voice-mic-box.talking .voice-mic-icon { color: #7fffb0; }
+html[data-theme="minimal"] .voice-bars span.active { background: #7fffb0; }
+
+html[data-theme="minimal"] .radio-box.talking { background: rgba(255, 170, 77, .25); }
+html[data-theme="minimal"] .radio-box.talking .radio-icon { color: #ffaa4d; }
+
+/* ═══════════════════════════════════════════════
+   Neon - fundo escuro solido, bordas com brilho
+   ═══════════════════════════════════════════════ */
+
+html[data-theme="neon"] {
+  --accent: #24f2ff;
+  --bar-bg: rgba(255, 255, 255, .08);
+  --circle-bg: #0d1520;
+}
+
+html[data-theme="neon"] .panel {
+  background: #0b0d12;
+  color: #d8f9ff;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: 0 0 10px rgba(36, 242, 255, .35), inset 0 0 8px rgba(36, 242, 255, .06);
+}
+
+html[data-theme="neon"] #panel-status { background: transparent; border: none; box-shadow: none; padding: 0; }
+
+html[data-theme="neon"] .stat-circle { box-shadow: 0 0 6px rgba(0, 0, 0, .5); }
+html[data-theme="neon"] .stat-icon { filter: drop-shadow(0 0 2px currentColor); }
+
+html[data-theme="neon"] .voice-mic-icon,
+html[data-theme="neon"] .radio-icon,
+html[data-theme="neon"] .playerinfo-icon { color: var(--accent); filter: drop-shadow(0 0 3px var(--accent)); }
+
+html[data-theme="neon"] .bar-fill { box-shadow: 0 0 6px currentColor; }
+
+html[data-theme="neon"] .voice-mic-box.talking { background: #2a0d20; }
+html[data-theme="neon"] .voice-mic-box.talking .voice-mic-icon { color: #ff2ec4; filter: drop-shadow(0 0 4px #ff2ec4); }
+html[data-theme="neon"] .voice-bars span.active { background: #ff2ec4; box-shadow: 0 0 5px #ff2ec4; }
+
+html[data-theme="neon"] .radio-box.talking { background: #2a1806; }
+html[data-theme="neon"] .radio-box.talking .radio-icon { color: #ff9a1f; filter: drop-shadow(0 0 4px #ff9a1f); }
+
+/* ═══════════════════════════════════════════════
+   Retro - synthwave: roxo escuro com brilho rosa/ciano
+   ═══════════════════════════════════════════════ */
+
+html[data-theme="retro"] {
+  --accent: #ff2e88;
+  --bar-bg: rgba(255, 255, 255, .1);
+  --circle-bg: #1a1030;
+}
+
+html[data-theme="retro"] .panel {
+  background: linear-gradient(160deg, #1e1236, #150a24);
+  color: #f3d9ff;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 0 12px rgba(255, 46, 136, .35), 0 0 18px rgba(36, 242, 255, .12) inset;
+}
+
+html[data-theme="retro"] #panel-status { background: transparent; border: none; box-shadow: none; padding: 0; }
+
+html[data-theme="retro"] .stat-circle { box-shadow: 0 0 6px rgba(255, 46, 136, .25); }
+html[data-theme="retro"] .stat-icon { filter: drop-shadow(0 0 2px currentColor); }
+
+html[data-theme="retro"] .voice-mic-icon,
+html[data-theme="retro"] .radio-icon,
+html[data-theme="retro"] .playerinfo-icon { color: var(--accent); filter: drop-shadow(0 0 3px var(--accent)); }
+
+html[data-theme="retro"] .bar-fill { box-shadow: 0 0 5px currentColor; }
+
+html[data-theme="retro"] .voice-mic-box.talking { background: #3a1030; }
+html[data-theme="retro"] .voice-mic-box.talking .voice-mic-icon { color: #24f2ff; filter: drop-shadow(0 0 4px #24f2ff); }
+html[data-theme="retro"] .voice-bars span.active { background: #24f2ff; box-shadow: 0 0 5px #24f2ff; }
+
+html[data-theme="retro"] .radio-box.talking { background: #3a2008; }
+html[data-theme="retro"] .radio-box.talking .radio-icon { color: #ffb020; filter: drop-shadow(0 0 4px #ffb020); }
+
+/* ═══════════════════════════════════════════════
+   Tatico - militar: verde oliva, cantos retos, sem brilho
+   ═══════════════════════════════════════════════ */
+
+html[data-theme="tatico"] {
+  --accent: #a8c05a;
+  --bar-bg: rgba(255, 255, 255, .1);
+  --circle-bg: #1b2013;
+}
+
+html[data-theme="tatico"] .panel {
+  background: rgba(15, 17, 10, .82);
+  color: #d9e2c4;
+  border: 1px solid rgba(168, 192, 90, .35);
+  border-radius: 0;
+  padding: 10px 12px;
+  box-shadow: none;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+html[data-theme="tatico"] #panel-status { background: transparent; border: none; box-shadow: none; padding: 0; }
+
+html[data-theme="tatico"] .bar { border-radius: 0; }
+html[data-theme="tatico"] .bar-fill { border-radius: 0; }
+html[data-theme="tatico"] .voice-wave-box,
+html[data-theme="tatico"] .voice-mic-box { border-radius: 0; }
+
+html[data-theme="tatico"] .voice-mic-icon,
+html[data-theme="tatico"] .radio-icon,
+html[data-theme="tatico"] .playerinfo-icon { color: var(--accent); }
+
+html[data-theme="tatico"] .voice-mic-box.talking { background: #2a3a18; }
+html[data-theme="tatico"] .voice-mic-box.talking .voice-mic-icon { color: #c9e07a; }
+html[data-theme="tatico"] .voice-bars span.active { background: #c9e07a; }
+
+html[data-theme="tatico"] .radio-box.talking { background: #3a2a10; }
+html[data-theme="tatico"] .radio-box.talking .radio-icon { color: #e0a04a; }

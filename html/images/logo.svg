@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Logo placeholder - troque este arquivo pela logo real da cidade (mesmo nome: logo.svg) -->
+  <circle cx="32" cy="32" r="30" fill="#161616" stroke="#e58a2a" stroke-width="3"/>
+  <path d="M32 12 L47 20 V32 C47 42 40 50 32 53 C24 50 17 42 17 32 V20 Z" fill="none" stroke="#e58a2a" stroke-width="2.5"/>
+  <text x="32" y="38" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#e58a2a" text-anchor="middle">C</text>
+</svg>
