@@ -1,11 +1,6 @@
 # mk-hud
 
-HUD simples pra QBX + ox_inventory. Feita do zero (nao e' a prism-hudv2 nem
-usa nenhum arquivo dela) - a prism-hudv2 so' foi usada como referencia de
-arquitetura. Nao encontrei nada de telemetria/"phone home" nela, mas de
-qualquer forma esse resource nao tem nenhum tipo de chamada externa: os
-unicos `fetch` do `app.js` sao os callbacks internos de NUI
-(`https://mk-hud/...`), que so' funcionam dentro do FiveM.
+HUD simples pra QBX + ox_inventory.
 
 ## Instalar
 
