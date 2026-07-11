@@ -1,15 +1,63 @@
 # mk-hud
 
-HUD simples pra QBX + ox_inventory.
+HUD completa e customizavel pra QBX + ox_inventory: vida/needs, radar,
+bussola, velocimetro por tipo de veiculo, controle de veiculo, cinto de
+seguranca, alcance de voz (pma-voice) e um menu de ajustes com varios
+temas.
 
 ## Instalar
 
-1. Solte a pasta `mk-hud` em `resources/`.
-2. `ensure mk-hud` no `server.cfg` (depois do `qbx_core` e do `ox_inventory`).
-3. Troque `html/images/logo.svg` pela logo real da cidade (mesmo nome de
-   arquivo).
-4. Ajuste `shared/config.lua` se precisar (nomes dos itens, framework,
-   etc).
+1. Solte a pasta `mk-hud` em `resources/` (aqui ja fica dentro de
+   `[standalone]/`).
+2. Garanta que ela sobe no `server.cfg` - `ensure mk-hud` (ou o
+   `ensure [standalone]` que ja sobe a pasta inteira), depois do
+   `qbx_core` e do `ox_inventory`.
+3. Troque `html/images/logo.svg` pela logo real da cidade (mesmo nome
+   de arquivo).
+4. Ajuste `shared/config.lua` se precisar: nome dos itens que liberam
+   radar/bussola, framework/inventario, cor e distancia do alcance de
+   voz, etc. Os valores padrao ja funcionam sem mexer em nada.
+5. (Opcional) Se usar `pma-voice`, nao precisa configurar nada - a HUD
+   detecta ele sozinha e adiciona o 4o nivel de alcance de voz.
+6. Reinicie o resource (`restart mk-hud`) ou reconecte no servidor.
+
+## O que tem na HUD
+
+- **Status do personagem**: vida, colete, fome, sede, sono, higiene,
+  estresse e estamina, em badges com o formato/cor que voce escolher no
+  menu. Colete/estamina/estresse so' aparecem quando fazem sentido
+  (colete > 0, correndo, estressado de verdade).
+- **Radar e bussola**: aparecem com o relogio digital ou a bussola no
+  inventario (ou sempre, se ligar isso no menu). O radar em si e' o
+  minimapa nativo do jogo - a HUD nao mexe na posicao/tamanho dele, so'
+  organiza os outros paineis ao redor.
+- **Velocimetro adaptavel**: muda de acordo com o veiculo - carro/moto
+  (marcha, combustivel, motor, nitro, 4 estilos visuais a sua escolha),
+  bicicleta (cadencia/batimento), barco (trim), aviao/helicoptero
+  (altitude, velocidade vertical, horizonte artificial, aviso de
+  estol) e trem (so' velocidade).
+- **Canto superior direito**: microfone (acende falando perto),
+  radio (frequencia + indicador de transmissao, se voce plugar um
+  script de radio), relogio, passaporte (CitizenID), dinheiro
+  (carteira/banco), contador de FPS/ping, e 4 bolinhas mostrando o
+  alcance de voz atual (Baixo/Normal/Medio/Alto).
+- **Alcance de voz (pma-voice)**: adiciona um 4o nivel ("Medio") no
+  ciclo de troca de alcance, mostra as 4 bolinhas coloridas e uma
+  notificacao toda vez que voce troca (tecla configurada em
+  `voice_defaultCycle` no `server.cfg`).
+- **Alarme de cinto**: apita com som nativo do jogo (3D, quem esta' do
+  lado de fora tambem ouve) se voce ligar o motor sem colocar o cinto.
+  Nao apita em moto/bicicleta/barco/aviao/trem.
+- **Controle de veiculo** (`F3` ou `/vehiclecontrol`): liga/desliga
+  motor, trava/destrava portas, farois e os 4 vidros. Pisca-esquerda/
+  direita/alerta e cruise control com atalhos de teclado.
+- **Modo Cinema**: esconde a HUD inteira suavemente, ideal pra gravar
+  video ou tirar print - so' vale pra sessao atual, nao fica salvo.
+- **Menu de ajustes** (`/hudmenu`): 5 temas visuais, 4 formatos de
+  badge, cor de destaque customizavel, modo daltonico, unidade de
+  velocidade (km/h ou mph), modo de performance, e um editor pra
+  arrastar/redimensionar qualquer elemento da tela (com selecao
+  multipla e exportar/importar configuracao).
 
 ## Atualizando a HUD depois de mexer no CSS/JS
 
