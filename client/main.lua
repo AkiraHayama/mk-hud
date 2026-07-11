@@ -137,6 +137,9 @@ CreateThread(function()
             vehicleData = GetVehicleHudData(vehicle)
         end
 
+        local fps = math.floor(1.0 / GetFrameTime())
+        local ping = LocalPlayer.state.ping or 0
+
         SendNUIMessage({
             action = 'updateHud',
             data = {
@@ -168,7 +171,9 @@ CreateThread(function()
 
                 cityName = Config.City.name,
 
-                serverId = ServerId,
+                citizenId = CitizenId,
+                fps = fps,
+                ping = ping,
                 cash = GetCash(),
                 bank = GetBank(),
                 gameTime = GetGameTime(),

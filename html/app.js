@@ -98,8 +98,8 @@
     { id: 'stamina', label: 'Estamina', icon: 'icon-run' },
   ];
 
-  // Widgets dentro de #panel-topright (voz, radio, relogio, ID, dinheiro)
-  const TOPRIGHT_WIDGET_IDS = ['voice-widget', 'radio-row', 'clock-row', 'player-id-row', 'money-row'];
+  // Widgets dentro de #panel-topright (voz, radio, relogio, ID, dinheiro, fps/ping)
+  const TOPRIGHT_WIDGET_IDS = ['voice-widget', 'radio-row', 'clock-row', 'player-id-row', 'money-row', 'fps-ping-row'];
 
   const state = {
     theme: 'classic',
@@ -117,6 +117,7 @@
     showPlayerId: false,
     showMoney: false,
     showClock: true,
+    showFpsPing: false,
   };
 
   function defaultSettings() {
@@ -127,9 +128,14 @@
       colorblindMode: false,
       accentColor: false, badgeColors: {},
       alwaysShowRadar: false, alwaysShowCompass: false,
-      showPlayerId: false, showMoney: false, showClock: true,
+      showPlayerId: false, showMoney: false, showClock: true, showFpsPing: false,
     };
   }
+
+  // Modo Cinema so' vale pra sessao atual (nao entra no state salvo/
+  // exportado) - senao a HUD podia sumir sozinha na proxima sessao sem
+  // o player lembrar que deixou ligado.
+  let cinematicMode = false;
 
   let editMode = false;
   let snapshotBeforeEdit = null;
@@ -202,7 +208,7 @@
         },
         talking: wave > 0.6, radioFreq: '104.3', radioTalking: wave < 0.3,
         cityName: 'CIDADE TESTE',
-        serverId: 7, cash: 1250, bank: 48300, gameTime: '14:32',
+        citizenId: 'ABC12345', fps: 60, ping: 15, cash: 1250, bank: 48300, gameTime: '14:32',
       });
     }, 200);
   }
@@ -421,10 +427,12 @@
     if (hasRadio) document.getElementById('radio-freq').textContent = `${data.radioFreq} Hz`;
     document.getElementById('radio-box').classList.toggle('talking', !!data.radioTalking);
 
-    if (data.serverId !== undefined) document.getElementById('player-id-value').textContent = `ID: ${data.serverId}`;
+    if (data.citizenId !== undefined) document.getElementById('player-id-value').textContent = `Passaporte: ${data.citizenId || '--'}`;
     if (data.cash !== undefined) document.getElementById('money-cash-value').textContent = formatMoney(data.cash);
     if (data.bank !== undefined) document.getElementById('money-bank-value').textContent = formatMoney(data.bank);
     if (data.gameTime !== undefined) document.getElementById('clock-value').textContent = data.gameTime;
+    if (data.fps !== undefined) document.getElementById('fps-value').textContent = Math.round(data.fps);
+    if (data.ping !== undefined) document.getElementById('ping-value').textContent = Math.round(data.ping);
 
     const speedoPanel = document.getElementById('panel-speedo');
     speedoPanel.classList.toggle('hidden', !data.isInVehicle);
@@ -1076,6 +1084,30 @@
     if (el) el.classList.toggle('hidden', !state.showClock);
   }
 
+  function applyShowFpsPing(show) {
+    state.showFpsPing = !!show;
+    const el = document.getElementById('fps-ping-row');
+    if (el) el.classList.toggle('hidden', !state.showFpsPing);
+  }
+
+  // Modo Cinema - so' opacidade (a transicao suave fica no CSS), sem
+  // desmontar nada, pra voltar exatamente como estava ao desligar.
+  function applyCinematicMode(on) {
+    cinematicMode = !!on;
+    document.getElementById('hud').classList.toggle('cinematic-hidden', cinematicMode);
+  }
+
+  // Bolinha do alcance de voz (1 Baixo / 2 Normal / 3 Medio / 4 Alto) -
+  // client/voice.lua manda o indice atual toda vez que o player troca de
+  // alcance (tecla de ciclo do pma-voice). 2 (Normal) e' o padrao do
+  // proprio pma-voice, entao comeca com ele ativo ate' a primeira
+  // mensagem chegar.
+  function setVoiceRangeLevel(level) {
+    document.querySelectorAll('.voice-range-dot').forEach((dot) => {
+      dot.classList.toggle('active', Number(dot.dataset.level) === level);
+    });
+  }
+
   // ═══════════════════════════════════════════════
   // Abas do menu
   // ═══════════════════════════════════════════════
@@ -1160,6 +1192,7 @@
     applyShowPlayerId(state.showPlayerId);
     applyShowMoney(state.showMoney);
     applyShowClock(state.showClock);
+    applyShowFpsPing(state.showFpsPing);
     applyAllPositions();
     applyAllBadgeColors();
     refreshThemeButtons();
@@ -1201,6 +1234,9 @@
 
     const showClockEl = document.getElementById('opt-show-clock');
     if (showClockEl) showClockEl.checked = state.showClock;
+
+    const showFpsPingEl = document.getElementById('opt-show-fps-ping');
+    if (showFpsPingEl) showFpsPingEl.checked = state.showFpsPing;
 
     const alwaysRadarEl = document.getElementById('opt-always-radar');
     if (alwaysRadarEl) alwaysRadarEl.checked = state.alwaysShowRadar;
@@ -1280,6 +1316,30 @@
   }
 
   // ═══════════════════════════════════════════════
+  // Notificacoes (toast no topo da tela) - salvar config, troca de
+  // alcance de voz (client/voice.lua), etc. Empilha varias (#notify-stack
+  // e' uma coluna), cada uma some sozinha depois de alguns segundos.
+  // ═══════════════════════════════════════════════
+
+  function showNotify(message, color) {
+    const stack = document.getElementById('notify-stack');
+    if (!stack) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'notify-toast';
+    if (color) toast.style.setProperty('--notify-color', color);
+    toast.innerHTML = `<span class="notify-toast-dot"></span><span>${message}</span>`;
+    stack.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('visible'));
+
+    setTimeout(() => {
+      toast.classList.remove('visible');
+      setTimeout(() => toast.remove(), 250);
+    }, 3000);
+  }
+
+  // ═══════════════════════════════════════════════
   // Eventos vindos do client Lua (NUI messages)
   // ═══════════════════════════════════════════════
 
@@ -1295,6 +1355,8 @@
       if (data.visible) openVehicleControl(data.vehicle);
       else closeVehicleControl();
     }
+    if (action === 'notify') showNotify(data.message, data.color);
+    if (action === 'voiceRange') setVoiceRangeLevel(data.index);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -1327,6 +1389,7 @@
     applyShowPlayerId(state.showPlayerId);
     applyShowMoney(state.showMoney);
     applyShowClock(state.showClock);
+    applyShowFpsPing(state.showFpsPing);
     applyAllPositions();
     applyAllBadgeColors();
     refreshThemeButtons();
@@ -1340,6 +1403,7 @@
 
   function init() {
     injectShapeStyles();
+    setVoiceRangeLevel(2); // Normal - padrao do proprio pma-voice, ate' a 1a mensagem de voiceRange chegar
     buildCompassTape();
     buildThemeOptions();
     buildShapeOptions();
@@ -1390,6 +1454,15 @@
 
     const showClockEl = document.getElementById('opt-show-clock');
     if (showClockEl) showClockEl.addEventListener('change', () => { state.showClock = showClockEl.checked; applyShowClock(state.showClock); });
+
+    const showFpsPingEl = document.getElementById('opt-show-fps-ping');
+    if (showFpsPingEl) showFpsPingEl.addEventListener('change', () => { state.showFpsPing = showFpsPingEl.checked; applyShowFpsPing(state.showFpsPing); });
+
+    const cinematicEl = document.getElementById('opt-cinematic-mode');
+    if (cinematicEl) {
+      cinematicEl.checked = cinematicMode;
+      cinematicEl.addEventListener('change', () => applyCinematicMode(cinematicEl.checked));
+    }
 
     // aba Visual
     const accentEl = document.getElementById('opt-accent-color');
@@ -1457,6 +1530,7 @@
       post('saveSettings', state);
       snapshotBeforeEdit = JSON.parse(JSON.stringify(state));
       if (editMode) exitEditMode(false);
+      showNotify('Configuracoes salvas!', '#5be48a');
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {

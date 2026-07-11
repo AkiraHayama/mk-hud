@@ -3,7 +3,7 @@
 -- ═══════════════════════════════════════════════
 
 UiReady = false
-ServerId = GetPlayerServerId(PlayerId())
+CitizenId = '' -- Passaporte do player (PlayerData.citizenid) - preenchido em RefreshPlayerData()
 
 PlayerData = {}
 
@@ -63,6 +63,10 @@ function RefreshPlayerData()
         Hunger = PlayerData.metadata.hunger or Hunger
         Thirst = PlayerData.metadata.thirst or Thirst
     end
+
+    if PlayerData and PlayerData.citizenid then
+        CitizenId = PlayerData.citizenid
+    end
 end
 
 -- Carteira/banco (qbx e qb-core guardam do mesmo jeito: PlayerData.money.cash/bank)
@@ -97,5 +101,8 @@ RegisterNetEvent('QBCore:Player:SetPlayerData', function(data)
     if PlayerData and PlayerData.metadata then
         Hunger = PlayerData.metadata.hunger or Hunger
         Thirst = PlayerData.metadata.thirst or Thirst
+    end
+    if PlayerData and PlayerData.citizenid then
+        CitizenId = PlayerData.citizenid
     end
 end)

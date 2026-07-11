@@ -68,3 +68,19 @@ end)
 exports('SetPlayerStress', function(source, value)
     TriggerClientEvent('mk-hud:client:setStress', source, value)
 end)
+
+-- ═══════════════════════════════════════════════
+-- Ping (contador no canto superior direito) - GetPlayerPing so' existe
+-- do lado do servidor, entao manda pro client via statebag do player
+-- (client/main.lua le de LocalPlayer.state.ping), igual o Config.Radio
+-- ja' faz com a frequencia do radio.
+-- ═══════════════════════════════════════════════
+
+CreateThread(function()
+    while true do
+        Wait(2000)
+        for _, playerId in ipairs(GetPlayers()) do
+            Player(playerId).state:set('ping', GetPlayerPing(playerId), true)
+        end
+    end
+end)

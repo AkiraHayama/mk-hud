@@ -27,6 +27,8 @@ client_scripts {
     'client/items.lua',
     'client/vehicle.lua',
     'client/vehicle_control.lua',
+    'client/seatbelt.lua',
+    'client/voice.lua',
     'client/main.lua',
     'client/customize.lua',
 }

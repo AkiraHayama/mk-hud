@@ -8,10 +8,13 @@
      O formato dos badges NAO tem um <link> proprio: fica embutido no
      app.js (injectShapeStyles), pra nao depender de um arquivo novo
      sincronizar direito - veja README > "Atualizando a HUD". -->
-<link rel="stylesheet" href="style.css?v=29">
-<link rel="stylesheet" href="themes.css?v=29">
+<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="themes.css?v=31">
 </head>
 <body>
+
+<!-- Notificacoes (salvar config, troca de alcance de voz, etc) -->
+<div id="notify-stack"></div>
 
 <!-- Icones inline, sem depender de internet/fontes externas -->
 <svg style="display:none">
@@ -112,6 +115,12 @@
       <div class="voice-mic-box" id="voice-mic-box">
         <svg class="voice-mic-icon" id="voice-mic"><use href="#icon-mic"/></svg>
       </div>
+      <div class="voice-range-dots" id="voice-range-dots" title="Alcance de voz: Baixo / Normal / Medio / Alto">
+        <span class="voice-range-dot" data-level="1"></span>
+        <span class="voice-range-dot" data-level="2"></span>
+        <span class="voice-range-dot" data-level="3"></span>
+        <span class="voice-range-dot" data-level="4"></span>
+      </div>
     </div>
     <div class="radio-row" id="radio-row">
       <div class="radio-box" id="radio-box">
@@ -125,11 +134,15 @@
     </div>
     <div class="player-id-row" id="player-id-row">
       <svg class="playerinfo-icon"><use href="#icon-id"/></svg>
-      <span id="player-id-value">ID: --</span>
+      <span id="player-id-value">Passaporte: --</span>
     </div>
     <div class="money-row" id="money-row">
       <div class="money-item"><svg class="playerinfo-icon"><use href="#icon-cash"/></svg><span id="money-cash-value">$0</span></div>
       <div class="money-item"><svg class="playerinfo-icon"><use href="#icon-bank"/></svg><span id="money-bank-value">$0</span></div>
+    </div>
+    <div class="fps-ping-row" id="fps-ping-row">
+      <span><b id="fps-value">0</b> FPS</span>
+      <span><b id="ping-value">0</b> ms</span>
     </div>
   </div>
 
@@ -323,11 +336,11 @@
           <label class="toggle"><input type="checkbox" id="opt-show-clock" checked><span></span></label>
         </div>
 
-        <div class="setting-card" data-search="id jogador identificacao canto superior direito">
+        <div class="setting-card" data-search="id jogador passaporte citizenid identificacao canto superior direito">
           <div class="setting-card-icon"><svg><use href="#icon-id"/></svg></div>
           <div class="setting-card-body">
-            <h3>Mostrar ID do jogador</h3>
-            <p>Exibe seu ID no canto superior direito.</p>
+            <h3>Mostrar Passaporte</h3>
+            <p>Exibe seu passaporte (CitizenID) no canto superior direito.</p>
           </div>
           <label class="toggle"><input type="checkbox" id="opt-show-id"><span></span></label>
         </div>
@@ -339,6 +352,24 @@
             <p>Exibe carteira e conta do banco no canto superior direito.</p>
           </div>
           <label class="toggle"><input type="checkbox" id="opt-show-money"><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="fps ping latencia contador desempenho rede ms">
+          <div class="setting-card-icon"><svg><use href="#icon-info"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Mostrar FPS e Ping</h3>
+            <p>Exibe o contador de quadros por segundo e latencia no canto superior direito.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-show-fps-ping"><span></span></label>
+        </div>
+
+        <div class="setting-card" data-search="modo cinema esconder interface gravar video print screenshot">
+          <div class="setting-card-icon"><svg><use href="#icon-map"/></svg></div>
+          <div class="setting-card-body">
+            <h3>Modo Cinema</h3>
+            <p>Esconde toda a interface suavemente - ideal pra gravar video ou tirar print. So' vale pra sessao atual (nao fica salvo).</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-cinematic-mode"><span></span></label>
         </div>
       </section>
 
@@ -497,6 +528,6 @@
   </div>
 </div>
 
-<script src="app.js?v=26"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>

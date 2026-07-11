@@ -15,6 +15,14 @@ html, body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+/* Modo Cinema (aba Geral do menu) - some com a interface toda pra
+   gravar video/print, sem desmontar nada (so' opacidade), pra voltar
+   suave quando desliga de novo */
+#hud.cinematic-hidden {
+  opacity: 0;
 }
 
 .panel {
@@ -94,7 +102,8 @@ body.ultrawide #panel-speedo:not(.custom-pos) { right: 80px; }
 .radio-row.custom-pos,
 .clock-row.custom-pos,
 .player-id-row.custom-pos,
-.money-row.custom-pos {
+.money-row.custom-pos,
+.fps-ping-row.custom-pos {
   position: fixed;
 }
 
@@ -384,6 +393,37 @@ body.ultrawide #panel-speedo:not(.custom-pos) { right: 80px; }
   stroke-width: 1.8;
 }
 
+/* Alcance de voz (1 Baixo / 2 Normal / 3 Medio / 4 Alto - client/voice.lua
+   troca a bolinha ativa toda vez que o player aperta a tecla de ciclo do
+   pma-voice). Cada bolinha tem cor fixa propria (nao muda com o tema) -
+   so' a ativa fica em opacidade cheia com um brilho leve da propria cor. */
+.voice-range-dots {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 1px;
+}
+
+.voice-range-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot-color, #9a9aa3);
+  opacity: .3;
+  transition: opacity .15s ease, box-shadow .15s ease;
+}
+
+.voice-range-dot[data-level="1"] { --dot-color: #9a9aa3; }
+.voice-range-dot[data-level="2"] { --dot-color: #5be48a; }
+.voice-range-dot[data-level="3"] { --dot-color: #ffa94d; }
+.voice-range-dot[data-level="4"] { --dot-color: #ff5b5b; }
+
+.voice-range-dot.active {
+  opacity: 1;
+  box-shadow: 0 0 4px var(--dot-color);
+}
+
 .radio-row {
   display: flex;
   align-items: center;
@@ -431,6 +471,15 @@ body.ultrawide #panel-speedo:not(.custom-pos) { right: 80px; }
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
+}
+
+.fps-ping-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: .85;
 }
 
 .money-item {
@@ -744,7 +793,8 @@ body.edit-mode .voice-widget,
 body.edit-mode .radio-row,
 body.edit-mode .clock-row,
 body.edit-mode .player-id-row,
-body.edit-mode .money-row {
+body.edit-mode .money-row,
+body.edit-mode .fps-ping-row {
   pointer-events: auto;
   cursor: grab;
   outline: 1px dashed rgba(255, 255, 255, .5);
@@ -756,7 +806,8 @@ body.edit-mode .voice-widget.dragging,
 body.edit-mode .radio-row.dragging,
 body.edit-mode .clock-row.dragging,
 body.edit-mode .player-id-row.dragging,
-body.edit-mode .money-row.dragging {
+body.edit-mode .money-row.dragging,
+body.edit-mode .fps-ping-row.dragging {
   cursor: grabbing;
   outline-color: var(--accent, #e58a2a);
   z-index: 50;
@@ -1255,3 +1306,49 @@ body.edit-mode #menu-panel {
 #ind-left.active, #ind-right.active { opacity: 1; color: #5be48a; }
 #ind-hazard.active { opacity: 1; color: #ff5b5b; }
 #ind-cruise.active { opacity: 1; color: var(--accent, #e58a2a); }
+
+/* ═══════════════ Notificacoes (salvar config, troca de alcance de voz) ═══════════════ */
+
+#notify-stack {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.notify-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgba(19, 20, 23, .92);
+  border-left: 3px solid var(--notify-color, #e58a2a);
+  color: #f2f2f3;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.notify-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.notify-toast-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--notify-color, #e58a2a);
+}

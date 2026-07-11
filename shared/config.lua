@@ -65,6 +65,22 @@ Config.Radio = {
 }
 
 -- ═══════════════════════════════════════════════
+-- Alcance de voz (integra com o pma-voice)
+-- Insere um 4o nivel ("Medio") no ciclo de tecla do pma-voice (tecla em
+-- voice_defaultCycle, HOME por padrao neste servidor - server.cfg),
+-- entre Normal e Grito, e a HUD mostra uma notificacao colorida toda
+-- vez que o alcance muda (client/voice.lua). A distancia do "Medio" e'
+-- calculada em cima do Normal/Grito de verdade (client/voice.lua le o
+-- convar voice_useNativeAudio pra saber qual par usar) - nao e' fixa
+-- aqui, pra nunca acabar maior que o Grito se esse convar mudar.
+-- ═══════════════════════════════════════════════
+Config.VoiceRange = {
+    enabled = true,
+    labels = { 'Baixo', 'Normal', 'Medio', 'Alto' }, -- mesma ordem do ciclo (Sussurro/Normal/Medio/Grito)
+    colors = { '#9a9aa3', '#5be48a', '#ffa94d', '#ff5b5b' }, -- cinza / verde / laranja / vermelho - mesmas cores das 4 bolinhas em html/style.css (.voice-range-dot)
+}
+
+-- ═══════════════════════════════════════════════
 -- Cidade / Logo
 -- ═══════════════════════════════════════════════
 

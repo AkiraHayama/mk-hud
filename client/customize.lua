@@ -20,9 +20,10 @@ local function DefaultSettings()
         badgeColors = {}, -- por stat (health/armor/hunger/...): { border = '#hex', icon = '#hex' }, ausente = cor padrao do tema
         alwaysShowRadar = false,   -- true = radar aparece mesmo fora do carro e sem o relogio digital
         alwaysShowCompass = false, -- true = bussola aparece mesmo sem o item
-        showPlayerId = false,      -- desativado nativamente - mostra o ID do jogador no canto superior direito
+        showPlayerId = false,      -- desativado nativamente - mostra o passaporte (CitizenID) no canto superior direito
         showMoney = false,         -- desativado nativamente - mostra carteira/banco no canto superior direito
         showClock = true,          -- mostra o relogio (hora do jogo) no canto superior direito
+        showFpsPing = false,       -- mostra o contador de FPS/ping no canto superior direito
     }
 end
 
@@ -145,6 +146,7 @@ RegisterNUICallback('saveSettings', function(data, cb)
             showPlayerId = data.showPlayerId and true or false,
             showMoney = data.showMoney and true or false,
             showClock = data.showClock == nil or data.showClock,
+            showFpsPing = data.showFpsPing and true or false,
         }
         SetResourceKvp('mc_hud_settings', json.encode(toSave))
         ApplySettings(toSave)
