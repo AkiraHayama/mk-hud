@@ -287,7 +287,7 @@ body.ultrawide #panel-speedo:not(.custom-pos) { right: 80px; }
   transform: translateX(-50%);
   font-size: 11px;
   font-weight: 700;
-  color: var(--accent, #e58a2a);
+  color: var(--accent, #0098ff);
 }
 
 /* ═══════════════ Voz / radio ═══════════════ */
@@ -565,7 +565,7 @@ html[data-speedo-style="analog"] .speedo-style-analog {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(var(--accent, #e58a2a) calc(var(--pct) * 1%), var(--bar-bg) 0);
+  background: conic-gradient(var(--accent, #0098ff) calc(var(--pct) * 1%), var(--bar-bg) 0);
   transition: background .15s ease;
 }
 
@@ -609,7 +609,7 @@ html[data-speedo-style="analog"] .speedo-style-analog {
   height: 100%;
   width: 0%;
   border-radius: 5px;
-  background: var(--accent, #e58a2a);
+  background: var(--accent, #0098ff);
   transition: width .15s ease;
 }
 
@@ -659,7 +659,7 @@ html[data-speedo-style="analog"] .speedo-style-analog {
   top: 50%;
   width: 3px;
   height: 36px;
-  background: var(--accent, #e58a2a);
+  background: var(--accent, #0098ff);
   border-radius: 2px;
   transform-origin: 50% 100%;
   transform: translate(-50%, -100%) rotate(-120deg);
@@ -774,7 +774,7 @@ body.edit-mode .panel {
 
 body.edit-mode .panel.dragging {
   cursor: grabbing;
-  outline-color: var(--accent, #e58a2a);
+  outline-color: var(--accent, #0098ff);
   z-index: 50;
 }
 
@@ -809,7 +809,7 @@ body.edit-mode .player-id-row.dragging,
 body.edit-mode .money-row.dragging,
 body.edit-mode .fps-ping-row.dragging {
   cursor: grabbing;
-  outline-color: var(--accent, #e58a2a);
+  outline-color: var(--accent, #0098ff);
   z-index: 50;
 }
 
@@ -861,7 +861,7 @@ body.edit-mode .draggable-target.selected:not(.dragging) {
 
 #resize-control input[type="range"] {
   flex: 1;
-  accent-color: var(--accent, #e58a2a);
+  accent-color: var(--accent, #0098ff);
 }
 
 /* ═══════════════════════════════════════════════
@@ -944,13 +944,13 @@ body.edit-mode #menu-panel {
 
 #menu-brand-icon {
   width: 32px; height: 32px;
-  color: var(--accent, #e58a2a);
-  filter: drop-shadow(0 0 6px var(--accent, #e58a2a));
+  color: var(--accent, #0098ff);
+  filter: drop-shadow(0 0 6px var(--accent, #0098ff));
   fill: none; stroke: currentColor; stroke-width: 1.6;
 }
 
 #menu-brand h1 { font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-#menu-brand h1 span { color: var(--accent, #e58a2a); }
+#menu-brand h1 span { color: var(--accent, #0098ff); }
 #menu-brand p { font-size: 12px; color: var(--sb-muted-fg); margin-top: 2px; }
 
 #menu-header-actions { display: flex; align-items: center; gap: 8px; }
@@ -974,7 +974,7 @@ body.edit-mode #menu-panel {
 #menu-panel button:hover { background: var(--sb-card-hover); }
 
 #menu-panel button:focus-visible {
-  outline: 2px solid var(--accent, #e58a2a);
+  outline: 2px solid var(--accent, #0098ff);
   outline-offset: 1px;
 }
 
@@ -982,7 +982,7 @@ body.edit-mode #menu-panel {
 
 /* variante "default" (solida, cor de destaque) */
 .btn-primary {
-  background: var(--accent, #e58a2a) !important;
+  background: var(--accent, #0098ff) !important;
   border-color: transparent !important;
   color: #101114 !important;
   font-weight: 700;
@@ -1052,7 +1052,7 @@ body.edit-mode #menu-panel {
   transition: border-color .12s ease;
 }
 
-#menu-search:focus-within { border-color: var(--accent, #e58a2a); }
+#menu-search:focus-within { border-color: var(--accent, #0098ff); }
 
 #menu-search svg { width: 15px; height: 15px; opacity: .5; fill: none; stroke: currentColor; stroke-width: 1.8; flex: 0 0 auto; }
 
@@ -1088,7 +1088,7 @@ body.edit-mode #menu-panel {
 .setting-card.hidden-by-search { display: none !important; }
 .setting-card.wide { align-items: stretch; }
 .setting-card.note { background: transparent; border-style: dashed; align-items: flex-start; }
-.setting-card.note svg { width: 18px; height: 18px; color: var(--accent, #e58a2a); flex: 0 0 auto; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.setting-card.note svg { width: 18px; height: 18px; color: var(--accent, #0098ff); flex: 0 0 auto; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .setting-card.note p { color: var(--sb-muted-fg); font-size: 12px; margin: 0; }
 
 .setting-card-icon {
@@ -1097,7 +1097,7 @@ body.edit-mode #menu-panel {
   border-radius: calc(var(--sb-radius) - 2px);
   background: var(--sb-input);
   display: flex; align-items: center; justify-content: center;
-  color: var(--accent, #e58a2a);
+  color: var(--accent, #0098ff);
 }
 
 .setting-card-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -1108,7 +1108,7 @@ body.edit-mode #menu-panel {
 .setting-card-body p { font-size: 11.5px; color: var(--sb-muted-fg); margin-bottom: 8px; }
 .setting-card-body p.hint { opacity: .8; }
 .setting-card-body p:last-child { margin-bottom: 0; }
-.setting-card-body p b { color: var(--accent, #e58a2a); font-weight: 700; }
+.setting-card-body p b { color: var(--accent, #0098ff); font-weight: 700; }
 
 .setting-card select {
   width: 100%;
@@ -1121,7 +1121,7 @@ body.edit-mode #menu-panel {
   font-size: 12.5px;
 }
 
-.setting-card select:focus-visible { outline: 2px solid var(--accent, #e58a2a); outline-offset: 1px; }
+.setting-card select:focus-visible { outline: 2px solid var(--accent, #0098ff); outline-offset: 1px; }
 
 /* Switch no padrao shadcn: trilho 36x20, bolinha 16px */
 .toggle { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
@@ -1143,15 +1143,15 @@ body.edit-mode #menu-panel {
   border-radius: 50%;
   transition: transform .15s ease;
 }
-.toggle input:checked + span { background: var(--accent, #e58a2a); border-color: transparent; }
+.toggle input:checked + span { background: var(--accent, #0098ff); border-color: transparent; }
 .toggle input:checked + span::before { transform: translateX(16px); background: #101114; }
-.toggle input:focus-visible + span { outline: 2px solid var(--accent, #e58a2a); outline-offset: 2px; }
+.toggle input:focus-visible + span { outline: 2px solid var(--accent, #0098ff); outline-offset: 2px; }
 
 .option-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .option-row button { flex: 1 1 calc(33% - 6px); justify-content: center; }
 .option-row button.active {
-  border-color: var(--accent, #e58a2a) !important;
-  color: var(--accent, #e58a2a) !important;
+  border-color: var(--accent, #0098ff) !important;
+  color: var(--accent, #0098ff) !important;
   background: var(--sb-card-hover) !important;
 }
 
@@ -1206,7 +1206,7 @@ body.edit-mode #menu-panel {
 
 .badge-fill-btn.active {
   background: var(--sb-card-hover) !important;
-  color: var(--accent, #e58a2a) !important;
+  color: var(--accent, #0098ff) !important;
 }
 
 .badge-color-reset { margin-left: auto; }
@@ -1238,7 +1238,7 @@ body.edit-mode #menu-panel {
   font-family: 'Consolas', monospace;
 }
 
-#config-text:focus-visible { outline: 2px solid var(--accent, #e58a2a); outline-offset: 1px; }
+#config-text:focus-visible { outline: 2px solid var(--accent, #0098ff); outline-offset: 1px; }
 
 /* ═══════════════ Painel de controle do veiculo ═══════════════ */
 
@@ -1258,7 +1258,7 @@ body.edit-mode #menu-panel {
 }
 
 #vc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-#vc-header svg:first-child { width: 17px; height: 17px; color: var(--accent, #e58a2a); fill: none; stroke: currentColor; stroke-width: 1.8; }
+#vc-header svg:first-child { width: 17px; height: 17px; color: var(--accent, #0098ff); fill: none; stroke: currentColor; stroke-width: 1.8; }
 #vc-header span { flex: 1; font-weight: 700; font-size: 12.5px; }
 #vc-close { background: none; border: none; color: var(--sb-muted-fg); cursor: pointer; width: 20px; height: 20px; padding: 0; }
 #vc-close svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -1280,7 +1280,7 @@ body.edit-mode #menu-panel {
 
 .vc-btn:hover { background: var(--sb-card-hover); }
 .vc-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.vc-btn.active { border-color: var(--accent, #e58a2a); color: var(--accent, #e58a2a); background: var(--sb-card-hover); }
+.vc-btn.active { border-color: var(--accent, #0098ff); color: var(--accent, #0098ff); background: var(--sb-card-hover); }
 
 .vc-hint { font-size: 9.5px; color: var(--sb-muted-fg); margin-top: 12px; text-align: center; line-height: 1.4; }
 
@@ -1305,7 +1305,7 @@ body.edit-mode #menu-panel {
 #ind-right { transform: scaleX(-1); }
 #ind-left.active, #ind-right.active { opacity: 1; color: #5be48a; }
 #ind-hazard.active { opacity: 1; color: #ff5b5b; }
-#ind-cruise.active { opacity: 1; color: var(--accent, #e58a2a); }
+#ind-cruise.active { opacity: 1; color: var(--accent, #0098ff); }
 
 /* ═══════════════ Notificacoes (salvar config, troca de alcance de voz) ═══════════════ */
 
@@ -1329,7 +1329,7 @@ body.edit-mode #menu-panel {
   padding: 10px 16px;
   border-radius: 8px;
   background: rgba(19, 20, 23, .92);
-  border-left: 3px solid var(--notify-color, #e58a2a);
+  border-left: 3px solid var(--notify-color, #0098ff);
   color: #f2f2f3;
   font-family: 'Segoe UI', Arial, sans-serif;
   font-size: 12.5px;
@@ -1350,5 +1350,5 @@ body.edit-mode #menu-panel {
   height: 8px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--notify-color, #e58a2a);
+  background: var(--notify-color, #0098ff);
 }

@@ -64,7 +64,7 @@ html.colorblind-mode {
    ═══════════════════════════════════════════════ */
 
 html[data-theme="classic"] {
-  --accent: #e58a2a;
+  --accent: #0098ff;
   --bar-bg: rgba(255, 255, 255, .12);
   --circle-bg: #182238;
 }
